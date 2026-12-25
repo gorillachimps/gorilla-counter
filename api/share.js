@@ -21,7 +21,7 @@ export async function GET(request) {
   const image = `${APP_URL}api/og?u=${address}`;
   const embed = (type) => escape(JSON.stringify({
     version: '1',
-    imageUrl: image,
+    imageUrl: `${image}&shape=embed`,
     button: {
       title: 'Beat your chest',
       action: { type, name: APP_NAME, url: APP_URL, splashImageUrl: `${APP_URL}icon.png`, splashBackgroundColor: '#cfe3da' },

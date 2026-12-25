@@ -44,17 +44,19 @@ test('a shared link describes the player and never trusts their name', async () 
   assert.ok(!html.includes('<script>x'));
   assert.match(html, /&#60;script&#62;x&#60;\/script&#62; is the Alpha/);
   const embed = JSON.parse(html.match(/name="fc:miniapp" content="([^"]*)"/)[1].replace(/&#(\d+);/g, (_, code) => String.fromCharCode(code)));
-  assert.equal(embed.imageUrl, `${APP_URL}api/og?u=${ALPHA}`);
+  assert.equal(embed.imageUrl, `${APP_URL}api/og?u=${ALPHA}&shape=embed`);
   assert.equal(embed.button.action.type, 'launch_miniapp');
   assert.ok(embed.button.title.length <= 32);
 });
 
-test('the picture is a PNG of the right size', async () => {
+test('the picture is a PNG, 1200 x 630 for link previews and 3:2 for Farcaster', async () => {
   chain({ name: 'Monta' });
-  const response = await ask(image, ALPHA);
-  assert.equal(response.headers.get('content-type'), 'image/png');
-  const png = Buffer.from(await response.arrayBuffer());
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  for (const [query, size] of [[ALPHA, [1200, 630]], [`${ALPHA}&shape=embed`, [1200, 800]]]) {
+    const response = await ask(image, query);
+    assert.equal(response.headers.get('content-type'), 'image/png');
+    const png = Buffer.from(await response.arrayBuffer());
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size);
+  }
 });
 
 test('bad addresses and outages still end somewhere sensible', async (t) => {
@@ -74,6 +76,14 @@ test('the Farcaster manifest keeps to its limits and points at files that exist'
   for (const url of [miniapp.iconUrl, miniapp.splashImageUrl, miniapp.heroImageUrl, miniapp.ogImageUrl, ...miniapp.screenshotUrls]) {
     assert.ok(url.startsWith(APP_URL) && existsSync(file(url.slice(APP_URL.length))), url);
   }
+});
+
+test('the embed in the page has a 3:2 picture', () => {
+  const embed = JSON.parse(text('index.html').match(/name="fc:miniapp" content='([^']*)'/)[1]);
+  const jpeg = readFileSync(file(embed.imageUrl.slice(APP_URL.length)));
+  let at = 2; // step over the segments before the one with the size in it
+  while (![0xc0, 0xc2].includes(jpeg[at + 1])) at += 2 + jpeg.readUInt16BE(at + 2);
+  assert.equal(jpeg.readUInt16BE(at + 7) / jpeg.readUInt16BE(at + 5), 3 / 2);
 });
 
 test('everything the page refers to is in the repo, and nothing comes from a CDN', () => {
