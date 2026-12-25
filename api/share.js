@@ -1,76 +1,62 @@
-import { getGorilla, isAddress, APP_ORIGIN } from './_chain.js';
+// /s/<address>: a page that exists to be unfurled. People who open it go straight on to the app.
 
-export const config = { runtime: 'edge' };
+import { APP_NAME, APP_URL } from '../js/config.js';
+import { addressFrom, beats, getPlayer } from './_player.js';
 
-// On-chain names are attacker-controlled: escape before they touch markup.
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
-  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Names come from the chain, so they are escaped before they touch markup.
+const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export default async function handler(req) {
-  const u = new URL(req.url).searchParams.get('u') || '';
-  if (!isAddress(u)) return Response.redirect(`${APP_ORIGIN}/`, 302);
+function describe(player) {
+  if (!player?.count) return ['Gorilla Counter - Beat Your Chest on Base', 'The gorilla with the most beats is the Alpha.'];
+  const { name, count, rank, isAlpha } = player;
+  if (isAlpha) return [`${name} is the Alpha`, `${beats(count)} on Gorilla Counter. Come and take their spot.`];
+  return [rank ? `${name} is #${rank} on Gorilla Counter` : `${name} is on Gorilla Counter`, `${beats(count)} so far. Can you do better?`];
+}
 
-  let g;
-  try {
-    g = await getGorilla(u);
-  } catch {
-    g = { name: u.slice(0, 6) + '…' + u.slice(-4), beats: 0, rank: 0, field: 0, total: 0 };
-  }
+export async function GET(request) {
+  const address = addressFrom(request);
+  if (!address) return new Response(null, { status: 302, headers: { location: APP_URL } });
 
-  const img = `${APP_ORIGIN}/api/og?u=${u}`;
-  const title = g.rank
-    ? `${g.name} is #${g.rank} on Gorilla Counter`
-    : 'Gorilla Counter — beat your chest on Base';
-  const desc = g.rank
-    ? `${g.beats.toLocaleString()} chest beats onchain. Can you beat them?`
-    : 'The onchain chest-beating competition on Base.';
-
-  const embed = JSON.stringify({
+  const [title, description] = describe(await getPlayer(address).catch(() => null));
+  const image = `${APP_URL}api/og?u=${address}`;
+  const embed = (type) => escape(JSON.stringify({
     version: '1',
-    imageUrl: img,
+    imageUrl: image,
     button: {
-      title: '🦍 Beat Your Chest!',
-      action: {
-        type: 'launch_miniapp',
-        name: 'Gorilla Counter',
-        url: `${APP_ORIGIN}/`,
-        splashImageUrl: `${APP_ORIGIN}/icon.png`,
-        splashBackgroundColor: '#0a0f0a',
-      },
+      title: 'Beat your chest',
+      action: { type, name: APP_NAME, url: APP_URL, splashImageUrl: `${APP_URL}icon.png`, splashBackgroundColor: '#cfe3da' },
     },
-  });
+  }));
 
-  const html = `<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(title)}</title>
+<meta name="description" content="${escape(description)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="${APP_ORIGIN}/s/${u}">
-<meta property="og:image" content="${img}">
+<meta property="og:url" content="${APP_URL}s/${address}">
+<meta property="og:title" content="${escape(title)}">
+<meta property="og:description" content="${escape(description)}">
+<meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(title)}">
-<meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${img}">
-<meta name="fc:miniapp" content="${esc(embed)}">
-<meta name="fc:frame" content="${esc(embed.replace('launch_miniapp', 'launch_frame'))}">
+<meta name="fc:miniapp" content="${embed('launch_miniapp')}">
+<meta name="fc:frame" content="${embed('launch_frame')}">
 <meta name="base:app_id" content="69931a50e0d5d2cf831b5deb">
-<link rel="canonical" href="${APP_ORIGIN}/">
-<style>body{background:#080B09;color:#E8EFEA;font-family:Inter,system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0}a{color:#5BC46F}</style>
-</head><body>
-<p>Opening Gorilla Counter… <a href="${APP_ORIGIN}/">Continue</a></p>
-<script>location.replace(${JSON.stringify(APP_ORIGIN + '/')});</script>
-</body></html>`;
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#cfe3da;color:#0a2a20;font:600 18px system-ui,sans-serif}a{color:inherit}</style>
+</head>
+<body>
+<p><a href="${APP_URL}">Go to Gorilla Counter</a></p>
+<script>location.replace(${JSON.stringify(APP_URL)});</script>
+</body>
+</html>`;
 
   return new Response(html, {
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=300, s-maxage=300',
-    },
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400' },
   });
 }
+
+export { GET as HEAD };

@@ -1,71 +1,66 @@
+// The picture on a shared link: the player's own count, painted on the gorilla's chest.
+
+import { readFile } from 'node:fs/promises';
 import { ImageResponse } from '@vercel/og';
-import { getGorilla, isAddress, APP_ORIGIN } from './_chain.js';
+import { APP_URL } from '../js/config.js';
+import { addressFrom, getPlayer } from './_player.js';
 
-export const config = { runtime: 'edge' };
+let assets; // read once, then kept while the function stays warm
+const loadAssets = () => (assets ??= Promise.all([
+  readFile(new URL('./_card/jungle.jpg', import.meta.url)),
+  readFile(new URL('./_card/brushwork.png', import.meta.url)), // gaps between the bristles
+  readFile(new URL('./_card/gasoek-one.woff', import.meta.url)),
+  readFile(new URL('./_card/familjen-grotesk-bold.woff', import.meta.url)),
+]));
+const inline = (type, bytes) => `data:image/${type};base64,${bytes.toString('base64')}`;
 
-const BG = '#080B09';
-const TEXT = '#E8EFEA';
-const MUTED = '#95A99C';
-const ACCENT = '#FF7A1A';
-const BRAND = '#5BC46F';
+const CHEST = { left: 778, top: 418, width: 297, height: 154 }; // where jungle.jpg leaves room for the number
 
-// Satori accepts plain React-shaped objects, so no JSX/React dependency.
-const node = (type, props) => ({ type, props });
-const box = (style, children) => node('div', { style, children });
-const text = (style, children) => node('div', { style: { display: 'flex', ...style }, children });
+// Plain objects in the shape Satori expects, so there is no need for React.
+const element = (type, props, ...children) => ({ type, props: { ...props, children: children.length > 1 ? children : children[0] } });
+const div = (style, ...children) => element('div', { style: { display: 'flex', ...style } }, ...children);
 
-function card(g) {
-  const badge = g.rank ? `#${g.rank} of ${g.field}` : 'New';
-  const beats = g.rank
-    ? `${g.beats.toLocaleString()} chest beat${g.beats === 1 ? '' : 's'}`
-    : 'No beats yet';
+function card({ name, count, rank, of, isAlpha }, jungle, brushwork) {
+  const number = count.toLocaleString('en-US');
+  const ems = [...number].reduce((sum, digit) => sum + (digit === ',' ? 0.29 : 0.72), 0);
+  let place = 'Yet to beat their chest';
+  if (isAlpha) place = 'The Alpha';
+  else if (rank) place = of ? `#${rank} of ${of} gorillas` : `#${rank} in the troop`;
+  else if (count) place = 'One of the troop';
 
-  return box(
-    {
-      display: 'flex', width: '100%', height: '100%', background: BG, color: TEXT,
-      padding: '68px', alignItems: 'center', gap: '56px', fontFamily: 'sans-serif',
-    },
-    [
-      node('img', {
-        src: `${APP_ORIGIN}/gorilla-portrait.jpg`,
-        width: 300,
-        height: 300,
-        style: { borderRadius: '150px', border: `2px solid ${BRAND}`, objectFit: 'cover' },
-      }),
-      box({ display: 'flex', flexDirection: 'column', flexGrow: 1, height: '300px' }, [
-        text({ fontSize: 26, letterSpacing: '0.14em', color: MUTED, marginBottom: '12px' },
-          'GORILLA COUNTER'),
-        text({ fontSize: 74, fontWeight: 700, lineHeight: 1.05, marginBottom: '22px' }, g.name),
-        box({ display: 'flex', alignItems: 'center', gap: '18px', marginBottom: '24px' }, [
-          text({
-            background: ACCENT, color: '#180A02', fontSize: 38, fontWeight: 700,
-            padding: '6px 20px', borderRadius: '14px',
-          }, badge),
-          text({ fontSize: 38 }, beats),
-        ]),
-        text({ fontSize: 32, color: MUTED },
-          g.rank === 1 ? 'Alpha Gorilla. Come take it.' : 'Can you beat me?'),
-        text({ fontSize: 24, color: MUTED, marginTop: 'auto' },
-          `${g.total.toLocaleString()} beats onchain  ·  Built on Base`),
-      ]),
-    ]
-  );
+  return div({ width: '100%', height: '100%', color: '#0a2a20', fontFamily: 'Familjen Grotesk' },
+    element('img', { src: inline('jpeg', jungle), width: 1200, height: 630, style: { position: 'absolute' } }),
+    div({ position: 'absolute', ...CHEST, alignItems: 'center', justifyContent: 'center' },
+      div({ fontFamily: 'Gasoek One', fontSize: Math.min(160, 262 / ems), color: '#f0432a', lineHeight: 1 }, number)),
+    element('img', { src: inline('png', brushwork), width: CHEST.width, height: CHEST.height, style: { position: 'absolute', left: CHEST.left, top: CHEST.top } }),
+    div({ position: 'absolute', left: 64, top: 64, bottom: 72, width: 570, flexDirection: 'column', justifyContent: 'space-between' },
+      div({ flexDirection: 'column' },
+        div({ fontSize: name.length > 18 ? 62 : 88, lineHeight: 1.04, letterSpacing: '-0.02em', maxHeight: 280, overflow: 'hidden', wordBreak: 'break-word' }, name),
+        div({ marginTop: 18, fontSize: 44, lineHeight: 1.2 }, place)),
+      div({ fontFamily: 'Gasoek One', fontSize: 40, lineHeight: 1 }, 'Gorilla Counter')));
 }
 
-export default async function handler(req) {
-  const fallback = () => Response.redirect(`${APP_ORIGIN}/og-image.jpg`, 302);
+export async function GET(request) {
   try {
-    const u = new URL(req.url).searchParams.get('u') || '';
-    if (!isAddress(u)) return fallback();
-
-    const g = await getGorilla(u);
-    return new ImageResponse(card(g), {
+    const address = addressFrom(request);
+    if (!address) throw new Error('No such address');
+    const [player, [jungle, brushwork, gasoek, familjen]] = await Promise.all([getPlayer(address), loadAssets()]);
+    const image = new ImageResponse(card(player, jungle, brushwork), {
       width: 1200,
       height: 630,
-      headers: { 'cache-control': 'public, max-age=300, s-maxage=300' },
+      fonts: [
+        { name: 'Familjen Grotesk', data: familjen, weight: 700 },
+        { name: 'Gasoek One', data: gasoek, weight: 400 },
+      ],
     });
-  } catch {
-    // A share must never render imageless — fall back to the static banner
-    return fallback();
+    // Drawn before we answer, so that a failure still ends in a picture.
+    return new Response(await image.arrayBuffer(), {
+      headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400' },
+    });
+  } catch (error) {
+    console.error(error);
+    return new Response(null, { status: 302, headers: { location: `${APP_URL}og-image.jpg`, 'cache-control': 'no-store' } });
   }
 }
+
+export { GET as HEAD }; // crawlers check the picture before they fetch it

@@ -1,11 +1,18 @@
 {
   "name": "gorilla-counter",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Onchain chest-beating competition on Base. Static app + edge routes for personalised share cards.",
+  "description": "Beat your chest on Base. A static page, plus two functions that draw share cards.",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "roster": "node tools/roster.js"
+  },
   "dependencies": {
-    "@vercel/og": "^0.6.3"
+    "@vercel/og": "^1.4.0"
   }
 }
