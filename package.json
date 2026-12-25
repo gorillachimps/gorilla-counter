@@ -6,7 +6,7 @@
   "description": "Beat your chest on Base. A static page, plus two functions that draw share cards.",
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": "24.x"
   },
   "scripts": {
     "test": "node --test",
