@@ -185,10 +185,14 @@ h3 { margin-top: 44px; font: 700 21px/1.2 var(--text); }
 }
 .row b { font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .row .pos { color: var(--sprout); font-weight: 700; }
-.row .who { font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .who { /* a letter is about .54em wide, so 1.85 of them make an em */
+  font-size: clamp(13px, (100vw - 130px) * 1.85 / var(--letters), 20px);
+  font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.row .who small { font-size: .8em; font-weight: 500; }
 .row .marks { grid-column: 2 / -1; height: 26px; margin-top: 8px; overflow: hidden; color: var(--sprout); }
 .row.alpha { padding: 22px 0; }
-.row.alpha .who { font-size: 30px; line-height: 1.2; }
+.row.alpha .who { font-size: clamp(14px, (100vw - 180px) * 1.85 / var(--letters), 30px); line-height: 1.2; }
 .row.alpha b { font: 400 46px/1 var(--display); color: var(--sun); }
 .row.alpha .marks { color: var(--sun); height: 34px; }
 .row.me .who::after { content: " (you)"; color: var(--sprout); }

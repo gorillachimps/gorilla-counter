@@ -1,6 +1,7 @@
 import { APP_URL, CONTRACT, EXPLORER, FN, MILESTONES, NAME_BYTES, STORE } from './config.js';
 import { encodeString, utf8 } from './abi.js';
 import { buzz, cast, farcaster, openLink } from './farcaster.js';
+import { splitLabel } from './ranking.js';
 import { flurry, raiseCurtain, setCount, thump } from './scene.js';
 import { prime, soundOn, thud, toggleSound } from './sound.js';
 import { load, save } from './storage.js';
@@ -57,9 +58,14 @@ function showTroop() {
   else $('sum').textContent = `${ranked.length.toLocaleString('en-US')} gorillas, ${plural(total, 'beat')} between them.`;
 
   $('rows').replaceChildren(...ranked.slice(0, 20).map((player) => {
+    const [name, ending] = splitLabel(player.label);
+    const who = make('span', { className: 'who', title: player.address },
+      make('bdi', {}, name, make('small', { textContent: ending })));
+    const letters = name.length + ending.length * 0.8 + (player.address === account?.address ? 5 : 0);
+    who.style.setProperty('--letters', letters); // long names are set smaller
     const row = make('li', { className: 'row' },
       make('span', { className: 'pos', textContent: player.rank }),
-      make('span', { className: 'who', title: player.address }, make('bdi', { textContent: player.label })),
+      who,
       make('b', { textContent: player.count.toLocaleString('en-US') }),
       marks(player.count));
     row.classList.toggle('alpha', player === alpha);
