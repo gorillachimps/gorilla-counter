@@ -15,11 +15,11 @@
     "iconUrl": "https://gorilla-counter.vercel.app/icon.png",
     "homeUrl": "https://gorilla-counter.vercel.app/",
     "splashImageUrl": "https://gorilla-counter.vercel.app/icon.png",
-    "splashBackgroundColor": "#0a0f0a",
+    "splashBackgroundColor": "#cfe3da",
     "heroImageUrl": "https://gorilla-counter.vercel.app/og-image.jpg",
-    "screenshotUrls": ["https://gorilla-counter.vercel.app/screenshot-1.png"],
+    "screenshotUrls": ["https://gorilla-counter.vercel.app/screenshot-1.png", "https://gorilla-counter.vercel.app/screenshot-2.png"],
     "ogTitle": "Gorilla Counter",
-    "ogDescription": "The onchain chest-beating competition on Base.",
+    "ogDescription": "Beat your chest on Base. The gorilla with the most beats is the Alpha.",
     "ogImageUrl": "https://gorilla-counter.vercel.app/og-image.jpg",
     "requiredChains": ["eip155:8453"]
   }
