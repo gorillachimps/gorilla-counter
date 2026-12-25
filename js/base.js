@@ -7,28 +7,32 @@ import {
 } from './abi.js';
 
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
-const LOG_WINDOW = 10_000; // the most blocks public RPCs allow per eth_getLogs
-const PARALLEL = 6;
+const LOG_WINDOW = 50_000; // the most blocks any of these RPCs searches in one eth_getLogs
 
-let current = 0; // the RPC that answered last goes first next time
+// Which RPC to ask first for each method: whichever answered last time. PublicNode is the one that searches logs.
+const favourite = { eth_getLogs: 1 };
+const PAUSES = [0, 600, 1800]; // they count requests per second and per IP address, which whole offices share
 
-export async function rpc(method, params = []) {
+export async function rpc(method, params = [], pauses = PAUSES) {
   let failure;
-  for (let tried = 0; tried < RPC_URLS.length; tried++) {
-    const index = (current + tried) % RPC_URLS.length;
-    try {
-      const response = await fetch(RPC_URLS[index], {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-        signal: AbortSignal.timeout(8000),
-      });
-      const { result, error } = await response.json();
-      if (error || result === undefined) throw new Error(error?.message ?? `${method} failed`);
-      current = index;
-      return result;
-    } catch (error) {
-      failure = error;
+  for (const pause of pauses) {
+    if (pause) await new Promise((resolve) => setTimeout(resolve, pause));
+    for (let tried = 0; tried < RPC_URLS.length; tried++) {
+      const index = ((favourite[method] ?? 0) + tried) % RPC_URLS.length;
+      try {
+        const response = await fetch(RPC_URLS[index], {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+          signal: AbortSignal.timeout(8000),
+        });
+        const { result, error, message } = await response.json(); // some refusals are not JSON-RPC, just a message
+        if (error || result === undefined) throw new Error(error?.message ?? message ?? `${method} failed`);
+        favourite[method] = index;
+        return result;
+      } catch (error) {
+        failure = error;
+      }
     }
   }
   throw failure;
@@ -67,25 +71,38 @@ export async function readPlayers(addresses) {
 }
 
 /**
- * Finds players nobody has listed yet. Walks back from the newest block and hands over the
- * addresses of each step; stop() ends the walk as soon as the numbers add up.
+ * Finds players nobody has listed yet, latest first. Base makes five blocks a second, far too many to read, so this
+ * follows the contract's running total instead: halve the range, drop any half in which it stayed the same, and
+ * repeat. A range that is short enough is searched for events in one go. RPCs charge for searching older ones, so
+ * there it goes on to the very block and reads that. stop() gets the addresses found each time and ends the search
+ * once the numbers add up.
  */
 export async function scanForPlayers({ since, stop }) {
-  const latest = decodeUint(await rpc('eth_blockNumber'));
-  for (let top = latest; top > since; top -= LOG_WINDOW * PARALLEL) {
-    const windows = [];
-    for (let i = 0; i < PARALLEL && top - i * LOG_WINDOW > since; i++) {
-      const to = top - i * LOG_WINDOW;
-      const from = Math.max(since + 1, to - LOG_WINDOW + 1);
-      windows.push(rpc('eth_getLogs', [{
-        address: CONTRACT,
-        topics: [BEAT_TOPIC],
-        fromBlock: `0x${from.toString(16)}`,
-        toBlock: `0x${to.toString(16)}`,
-      }]));
+  const hex = (block) => `0x${block.toString(16)}`;
+  const totalAt = async (block) => decodeUint(await rpc('eth_call', [{ to: CONTRACT, data: FN.total }, hex(block)]));
+
+  const latest = decodeUint(await rpc('eth_blockNumber')) - 20; // not every RPC has the last few seconds yet
+  if (latest <= since) return since;
+  const ranges = [{ after: since, upTo: latest, before: await totalAt(since), by: await totalAt(latest) }];
+  let searchable = true;
+  while (ranges.length) {
+    const { after, upTo, before, by } = ranges.pop();
+    if (before === by) continue;
+    let logs;
+    if (upTo - after === 1) {
+      logs = (await rpc('eth_getBlockReceipts', [hex(upTo)])).flatMap((receipt) => receipt.logs);
+    } else if (searchable && upTo - after <= LOG_WINDOW) {
+      const query = { address: CONTRACT, topics: [BEAT_TOPIC], fromBlock: hex(after + 1), toBlock: hex(upTo) };
+      logs = await rpc('eth_getLogs', [query], [0]).catch(() => { searchable = false; });
     }
-    const logs = (await Promise.all(windows)).flat();
-    if (await stop(logs.map((log) => decodeAddress(log.topics[1])))) break;
+    if (logs) {
+      const ours = logs.filter(({ address, topics }) => address.toLowerCase() === CONTRACT.toLowerCase() && topics[0] === BEAT_TOPIC);
+      if (await stop(ours.map(({ topics }) => decodeAddress(topics[1])))) break;
+    } else {
+      const middle = Math.floor((after + upTo) / 2);
+      const total = await totalAt(middle);
+      ranges.push({ after, upTo: middle, before, by: total }, { after: middle, upTo, before: total, by });
+    }
   }
   return latest;
 }

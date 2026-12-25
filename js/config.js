@@ -28,13 +28,13 @@ export const BEAT_TOPIC = '0x0237bcb73d68d5b8b14d3e2512dd0a2c422b2177cb90241804e
 // Everyone who had beaten their chest by this block. Visitors only search the blocks after it, and share
 // cards rank against it, so run `npm run roster` now and then to bring it up to date.
 export const ROSTER = {
-  block: 49189213, // 27 July 2026
+  block: 75187891, // 25 December 2026
   addresses: [
     '0x7584b2caf8070852f7887ee10d86f981dc128eec',
     '0x549063dd3380440e2c92c9709a49b616237c0e28',
-    '0x8a03f8237fa235bf149613e5697a3273b0b8a3ac',
     '0x9a25025f722305b4336ccd7e67995e691a12426e',
     '0x6bd7a2443bcf663a7fcbe1b36f219797ad63e96a',
+    '0x8a03f8237fa235bf149613e5697a3273b0b8a3ac',
   ],
 };
 
