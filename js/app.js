@@ -171,7 +171,7 @@ $('beat').addEventListener('click', async () => {
   for (let i = 0; i < 5; i++) thud(i === 4 ? 1 : 0.42 + i * 0.08, i * 0.125);
   buzz();
   troop.total = Math.max(troop.total, before + 1);
-  await flurry(troop.total);
+  await flurry(troop.total).catch(console.warn); // it counts, whatever becomes of the leaves
   beating = false;
   showTroop();
   offerToAdd();

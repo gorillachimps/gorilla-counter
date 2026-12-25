@@ -13,16 +13,20 @@ export function toggleSound() {
   return soundOn;
 }
 
-/** Browsers only allow sound from a tap, so call this in one if the thud itself comes later. */
+/** Browsers only allow sound from a tap, so call this in one if the thud itself comes later. False if there is none. */
 export function prime() {
-  context ??= new AudioContext();
-  context.resume();
+  try {
+    context ??= new AudioContext();
+    context.resume().catch(() => {});
+    return true;
+  } catch {
+    return false; // some hardened browsers have no Web Audio
+  }
 }
 
 /** strength 0..1, and how many seconds from now. */
 export function thud(strength = 0.6, delay = 0) {
-  if (!soundOn) return;
-  prime();
+  if (!soundOn || !prime()) return;
   if (!slap) {
     slap = context.createBuffer(1, context.sampleRate * 0.06, context.sampleRate);
     const samples = slap.getChannelData(0);
