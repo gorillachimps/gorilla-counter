@@ -52,9 +52,9 @@ function showTroop() {
 
   const [alpha] = ranked;
   $('alpha-now').replaceChildren(...(alpha ? ['Alpha: ', make('bdi', { textContent: alpha.label })] : ['No Alpha yet']));
-  $('sum').textContent = ranked.length
-    ? `${plural(ranked.length, 'gorilla')}, ${plural(total, 'beat')} between them.`
-    : 'Nobody has beaten their chest yet. Go first.';
+  if (!ranked.length) $('sum').textContent = 'Nobody has beaten their chest yet. Go first.';
+  else if (ranked.length === 1) $('sum').textContent = `One gorilla so far, with ${plural(total, 'beat')}.`;
+  else $('sum').textContent = `${ranked.length.toLocaleString('en-US')} gorillas, ${plural(total, 'beat')} between them.`;
 
   $('rows').replaceChildren(...ranked.slice(0, 20).map((player) => {
     const row = make('li', { className: 'row' },
