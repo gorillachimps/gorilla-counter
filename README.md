@@ -1,56 +1,69 @@
-# 🦍 Gorilla Counter
+# Gorilla Counter
 
-The onchain gorilla chest-beating competition on **Base mainnet**.
+Beat your chest on Base. Every beat is one transaction, the contract keeps count, and the gorilla with the most beats is the Alpha.
 
-Beat your chest, climb the leaderboard, become the **Alpha Gorilla**.
+**Play:** [gorilla-counter.vercel.app](https://gorilla-counter.vercel.app/), or the [GitHub Pages mirror](https://gorillachimps.github.io/gorilla-counter/)<br>
+**Contract:** [`0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668`](https://basescan.org/address/0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668#code) on Base
 
-**Live:** [gorilla-counter.vercel.app](https://gorilla-counter.vercel.app/) · [gorillachimps.github.io/gorilla-counter](https://gorillachimps.github.io/gorilla-counter/)
+![A silverback gorilla in front of a red sun, five tally strokes painted on its chest](og-image.jpg)
 
-**Contract:** [`0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668`](https://basescan.org/address/0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668) (Base Mainnet)
+## What's in it
 
-![Gorilla Counter](og-image.jpg)
+- The troop's total is painted on the gorilla's chest and rolls over when a beat lands. Thump the chest itself to practise for free.
+- A leaderboard of every player, by the name they saved onchain, their Basename, or their address.
+- Day streaks, kept on your device, and six flowers that open at 1, 10, 50, 100, 500 and 1,000 beats.
+- Any browser wallet, the Coinbase smart wallet (nothing to install), and the built-in wallet inside Farcaster apps.
+- Shared links unfurl with your own count on the chest.
+- Works with a keyboard and a screen reader, respects reduced motion, and has no tracking or cookies.
 
-## What it is
+## How it works
 
-A single-page dapp where every chest beat is an onchain transaction on Base. The contract tracks per-wallet beat counts, a global beat counter, and the current Alpha Gorilla (the wallet with the most beats). Users can name their gorilla, climb the leaderboard, and share their beats on X and Farcaster.
+There is no framework, no build step and no CDN: `index.html`, one stylesheet, and ES modules in `js/`.
 
-## Features
+| File | What it does |
+| --- | --- |
+| `config.js` | Contract, builder code, RPCs, the player roster |
+| `app.js` | The page itself |
+| `scene.js` | The WebGL photo: breathing, ripples, the painted count |
+| `base.js` | Reads from Base through Multicall3, falling back across three public RPCs |
+| `wallet.js` | Finds wallets (EIP-6963), connects, sends |
+| `farcaster.js` | Farcaster Mini App features, loaded only inside a Farcaster app |
+| `troop.js`, `ranking.js` | Who plays, and in what order |
+| `abi.js` | The few ABI shapes needed, Keccak-256, namehash |
 
-- **Onchain everything** — every beat is a real transaction on Base mainnet
-- **Live leaderboard** — seeded + incremental index of every gorilla, with Basenames resolution and a "Your rank" line showing where you sit and the gap to climb
-- **Gorilla names, done safely** — UTF-8 names up to 32 bytes (emoji count as 4) with a live byte counter, escaped before rendering so on-chain names can't inject markup
-- **Resilient RPC** — rotates across multiple public Base RPC endpoints with automatic fallback
-- **Streak tracking** (local) and milestone badges (1, 10, 50, 100, 500, 1000 beats)
-- **Farcaster Mini App** — runs natively in Warpcast with auto-connect and haptics
-- **base.dev registered** app
-- **ERC-8021 attribution** wired into every transaction (builder code `bc_5jexnr1x`)
-- **Share to X / Warpcast** with one click
-- **Polished UX** — double-beat guard, loading skeletons, persistent sound toggle, `prefers-reduced-motion` support, and an upfront gas note (each beat is a Base tx, gas < $0.01)
-- **Trust signals in the footer** — verified-contract, source, and MIT license links; no tracking, no cookies
-- **No build step** — single `index.html`, deploys to anything
+`api/` holds two Vercel functions: `/s/<address>` is the page behind a shared link and `/api/og` draws its picture.
 
-## Stack
+**Finding players.** The contract has no list of players, only a total. The page starts from the roster in `config.js` and searches the event log only when the known beats don't add up to that total. `npm run roster` brings the roster up to date.
 
-- `index.html` — vanilla HTML/CSS/JS, no framework, no build
-- `GorillaCounter.sol` — Solidity 0.8.31, deployed on Base mainnet
-- `@farcaster/miniapp-sdk` via ESM for Mini App embedding
-- Direct `eth_call` / `eth_sendTransaction` to public Base RPCs (with fallback rotation) — no library dependency
-- Custom keccak256 implementation for Basenames reverse resolution
+**Attribution.** Every transaction carries the builder code `bc_5jexnr1x` as an [ERC-8021](https://www.erc8021.com/) suffix. Wallets that support the EIP-5792 `dataSuffix` capability attach it themselves; for the rest it is appended to the call data.
 
-## Deploy
+## Working on it
 
-The repo auto-deploys to Vercel on push to `main`. A GitHub Pages workflow mirrors to `gorillachimps.github.io/gorilla-counter`.
+Serve the folder with anything, for example:
 
-## Contract
+```sh
+python3 -m http.server 8000
+```
+
+Run the tests with Node 22 or newer:
+
+```sh
+npm install
+npm test
+```
+
+Pushing to `main` deploys to Vercel and to GitHub Pages.
+
+## The contract
+
+[`GorillaCounter.sol`](GorillaCounter.sol), compiled with Solidity `0.8.31+commit.fd3a2265`, optimizer off, EVM version `osaka`, and verified on [Sourcify](https://sourcify.dev/#/lookup/0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668).
 
 ```solidity
 function beatChest() external;
-function setGorillaName(string calldata name) external;
+function setGorillaName(string calldata name) external; // 1 to 32 bytes
 function getGorillaStats(address gorilla) external view returns (uint256 beats, string memory name, bool isAlpha);
 ```
 
-Compiled with Solidity `0.8.31+commit.fd3a2265`, optimizer off, EVM `osaka`. Verified on [Sourcify](https://sourcify.dev/#/lookup/0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668).
+## Licence
 
-## License
-
-MIT — see [LICENSE](LICENSE).
+[MIT](LICENSE). The fonts, Gasoek One and Familjen Grotesk, are under the SIL Open Font License. The SDKs in [`vendor/`](vendor/README.md) keep their own licences.
