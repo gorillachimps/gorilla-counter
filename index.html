@@ -1,1219 +1,179 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0a0f0a">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://mainnet.base.org https://base-rpc.publicnode.com https://1rpc.io https://*.coinbase.com; base-uri 'none'; form-action 'none'">
   <title>Gorilla Counter - Beat Your Chest on Base</title>
+  <meta name="description" content="Beat your chest onchain, keep a daily streak and climb the troop. The gorilla with the most beats is the Alpha.">
+  <meta name="theme-color" content="#cfe3da">
+  <link rel="canonical" href="https://gorilla-counter.vercel.app/">
 
-  <!-- Preconnect to Google Fonts (the CSS @import is render-blocking) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <!-- Open Graph / Social Sharing -->
-  <meta property="og:title" content="Gorilla Counter - Beat Your Chest on Base">
-  <meta property="og:description" content="The onchain gorilla chest-beating competition. Beat your chest, climb the leaderboard, become the Alpha Gorilla.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://gorilla-counter.vercel.app/">
+  <meta property="og:title" content="Gorilla Counter - Beat Your Chest on Base">
+  <meta property="og:description" content="Beat your chest onchain and climb the troop. The gorilla with the most beats is the Alpha.">
   <meta property="og:image" content="https://gorilla-counter.vercel.app/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A silverback gorilla in front of a red sun, with the words Gorilla Counter">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Gorilla Counter - Beat Your Chest on Base">
-  <meta name="twitter:description" content="The onchain gorilla chest-beating competition on Base.">
-  <meta name="twitter:image" content="https://gorilla-counter.vercel.app/og-image.jpg">
-  <meta name="description" content="Beat your chest onchain. Compete to become the Alpha Gorilla on Base. Powered by ERC-8021.">
 
-  <!-- Farcaster Mini App embed -->
-  <meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://gorilla-counter.vercel.app/og-image.jpg","button":{"title":"🦍 Beat Your Chest!","action":{"type":"launch_miniapp","name":"Gorilla Counter","url":"https://gorilla-counter.vercel.app/","splashImageUrl":"https://gorilla-counter.vercel.app/icon.png","splashBackgroundColor":"#0a0f0a"}}}'>
-  <!-- Legacy fc:frame for older clients -->
-  <meta name="fc:frame" content='{"version":"1","imageUrl":"https://gorilla-counter.vercel.app/og-image.jpg","button":{"title":"🦍 Beat Your Chest!","action":{"type":"launch_frame","name":"Gorilla Counter","url":"https://gorilla-counter.vercel.app/","splashImageUrl":"https://gorilla-counter.vercel.app/icon.png","splashBackgroundColor":"#0a0f0a"}}}'>
-
-  <!-- Base.dev app verification -->
+  <!-- Farcaster Mini App embed; fc:frame is the same thing for older clients -->
+  <meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://gorilla-counter.vercel.app/og-image.jpg","button":{"title":"Beat your chest","action":{"type":"launch_miniapp","name":"Gorilla Counter","url":"https://gorilla-counter.vercel.app/","splashImageUrl":"https://gorilla-counter.vercel.app/icon.png","splashBackgroundColor":"#cfe3da"}}}'>
+  <meta name="fc:frame" content='{"version":"1","imageUrl":"https://gorilla-counter.vercel.app/og-image.jpg","button":{"title":"Beat your chest","action":{"type":"launch_frame","name":"Gorilla Counter","url":"https://gorilla-counter.vercel.app/","splashImageUrl":"https://gorilla-counter.vercel.app/icon.png","splashBackgroundColor":"#cfe3da"}}}'>
   <meta name="base:app_id" content="69931a50e0d5d2cf831b5deb">
 
-  <!-- Favicon / touch icons -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" as="image" href="/gorilla-portrait.jpg">
-
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    :root {
-      color-scheme: dark;
-      --bg: #080B09;
-      --surface: #0E1411;
-      --surface-2: #141C17;
-      --line: rgba(255,255,255,0.08);
-      --line-strong: rgba(255,255,255,0.15);
-      --text: #E8EFEA;
-      --text-2: #95A99C;
-      --text-3: #61736A;
-      --brand: #5BC46F;
-      --brand-dim: #2F7A43;
-      --accent: #FF7A1A;
-      --radius: 14px;
-      --radius-sm: 10px;
-      --maxw: 1060px;
-    }
-    html { -webkit-text-size-adjust: 100%; }
-    body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5;
-      -webkit-font-smoothing: antialiased; overflow-x: hidden;
-    }
-    body::before {
-      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
-      background: radial-gradient(900px 520px at 50% -8%, rgba(91,196,111,0.07), transparent 70%);
-    }
-    a { color: var(--brand); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
-
-    /* ---- icons ---- */
-    .i { width: 1em; height: 1em; display: inline-block; vertical-align: -0.135em; fill: none;
-         stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .i-solid { fill: currentColor; stroke: none; }
-
-    /* ---- nav ---- */
-    .navbar { position: sticky; top: 0; z-index: 50; background: rgba(8,11,9,0.85);
-              backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-    .nav-inner { max-width: var(--maxw); margin: 0 auto; padding: 0.7rem 1.25rem;
-                 display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    .nav-brand { display: flex; align-items: center; gap: 0.55rem; color: var(--text); }
-    .nav-brand:hover { text-decoration: none; }
-    .nav-brand img { width: 28px; height: 28px; border-radius: 8px; display: block; }
-    .nav-brand b { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
-    .nav-right { display: flex; align-items: center; gap: 0.5rem; }
-    .nav-link { color: var(--text-2); font-size: 0.82rem; font-weight: 500; padding: 0.35rem 0.55rem; border-radius: 7px; }
-    .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); text-decoration: none; }
-    .icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
-                border: 1px solid var(--line); background: transparent; color: var(--text-2);
-                cursor: pointer; font-size: 1rem; transition: color .15s, background .15s; }
-    .icon-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
-    .chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.32rem 0.65rem;
-            border-radius: 999px; background: rgba(91,196,111,0.09); border: 1px solid rgba(91,196,111,0.22);
-            font-size: 0.72rem; font-weight: 600; color: #A6E0B3; white-space: nowrap; }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
-
-    /* ---- layout ---- */
-    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 1.75rem 1.25rem 3rem; }
-    .grid { display: grid; gap: 1rem; align-items: start; }
-    @media (min-width: 900px) {
-      .grid { grid-template-columns: minmax(0,1fr) minmax(0,400px); }
-      .col-right { position: sticky; top: 74px; }
-    }
-    .stack { display: grid; gap: 1rem; }
-    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
-    .sec-h { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; font-weight: 700;
-             text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); margin-bottom: 0.9rem; }
-    .sec-h .i { width: 14px; height: 14px; color: var(--text-3); }
-
-    /* ---- hero ---- */
-    .hero { display: flex; align-items: center; gap: 1.15rem; margin-bottom: 1.25rem; }
-    .portrait { position: relative; flex: none; width: 92px; height: 92px; }
-    .portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
-                    border: 1px solid rgba(91,196,111,0.28); display: block; }
-    .portrait.beating img { animation: thump 0.55s ease-out; }
-    @keyframes thump { 0%,100% { transform: scale(1); } 22% { transform: scale(1.09); } 45% { transform: scale(0.97); } 70% { transform: scale(1.04); } }
-    .impact-ring { position: absolute; top: 50%; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px;
-                   border: 1.5px solid rgba(91,196,111,0.55); border-radius: 50%;
-                   transform: scale(0.6); opacity: 0; pointer-events: none; }
-    .impact-ring.active { animation: ripple 0.9s ease-out forwards; }
-    @keyframes ripple { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(2.1); opacity: 0; } }
-    h1 { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.032em; line-height: 1.05; }
-    .subtitle { color: var(--text-2); font-size: 0.92rem; margin-top: 0.35rem; }
-
-    /* ---- buttons ---- */
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-           font-family: inherit; font-size: 0.9rem; font-weight: 600; line-height: 1;
-           padding: 0.72rem 1.1rem; border-radius: var(--radius-sm); cursor: pointer;
-           border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text);
-           transition: background .15s, border-color .15s, opacity .15s; }
-    .btn:hover:not(:disabled) { background: #1B241E; border-color: rgba(255,255,255,0.22); }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-block { width: 100%; }
-    .btn-lg { padding: 0.88rem 1.25rem; font-size: 0.97rem; }
-    .btn-primary { background: var(--accent); border-color: transparent; color: #180A02; font-weight: 700; }
-    .btn-primary:hover:not(:disabled) { background: #FF8C38; border-color: transparent; }
-    /* A faded-orange disabled state reads as mud — fall back to a neutral chip */
-    .btn-primary:disabled { background: var(--surface-2); border-color: var(--line); color: var(--text-3); opacity: 1; }
-    .btn-ghost { background: transparent; }
-    .btn-sm { padding: 0.4rem 0.6rem; font-size: 0.75rem; font-weight: 600; }
-    .btn.is-busy { cursor: progress; }
-    .spinner { display: inline-block; width: 0.85em; height: 0.85em; border: 2px solid currentColor;
-               border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; opacity: 0.8; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .gas-note { text-align: center; font-size: 0.72rem; color: var(--text-3); margin-top: 0.55rem; }
-    .btn-row { display: flex; gap: 0.5rem; }
-    .btn-row .btn { flex: 1; }
-
-    /* ---- wallet ---- */
-    .wallet-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
-    .addr-mono { font-family: ui-monospace, 'SF Mono', 'Fira Code', monospace; font-size: 0.78rem; color: var(--text-2); }
-
-    /* ---- stats ---- */
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; }
-    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm);
-            padding: 0.7rem 0.5rem; text-align: center; }
-    .stat .k { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.09em;
-               color: var(--text-3); font-weight: 700; white-space: nowrap; }
-    .stat .v { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em;
-               font-variant-numeric: tabular-nums; margin-top: 0.2rem; line-height: 1.15; }
-    .stat .v.pop { animation: pop 0.45s ease-out; }
-    @keyframes pop { 0%,100% { transform: scale(1); } 45% { transform: scale(1.16); color: var(--accent); } }
-
-    /* ---- alpha ---- */
-    .alpha { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.8rem; padding: 0.7rem 0.85rem;
-             border: 1px solid rgba(255,122,26,0.26); background: rgba(255,122,26,0.07);
-             border-radius: var(--radius-sm); font-size: 0.84rem; color: var(--text); }
-    .alpha .i { color: var(--accent); flex: none; width: 15px; height: 15px; }
-    .alpha .lbl { color: var(--text-3); font-weight: 700; text-transform: uppercase; font-size: 0.62rem; letter-spacing: 0.09em; margin-right: 0.45rem; }
-
-    /* ---- inputs ---- */
-    input[type="text"] { width: 100%; padding: 0.7rem 0.8rem; border-radius: var(--radius-sm);
-      border: 1px solid var(--line-strong); background: #0A0F0C; color: var(--text);
-      font-family: inherit; font-size: 0.9rem; font-weight: 500; }
-    input[type="text"]::placeholder { color: var(--text-3); }
-    input[type="text"]:focus { outline: none; border-color: var(--brand-dim); box-shadow: 0 0 0 3px rgba(91,196,111,0.12); }
-    .field-meta { display: flex; justify-content: space-between; align-items: center;
-                  font-size: 0.7rem; color: var(--text-3); margin: 0.35rem 0.15rem 0.55rem; }
-
-    /* ---- status ---- */
-    .status { border-radius: var(--radius-sm); padding: 0.65rem 0.8rem; font-size: 0.83rem; border: 1px solid; }
-    .status.success { background: rgba(91,196,111,0.08); border-color: rgba(91,196,111,0.3); color: #A6E0B3; }
-    .status.error { background: rgba(255,95,95,0.07); border-color: rgba(255,95,95,0.28); color: #FF9E9E; }
-    .status.info { background: rgba(255,255,255,0.04); border-color: var(--line-strong); color: var(--text-2); }
-    .status a { color: inherit; text-decoration: underline; opacity: 0.9; }
-
-    /* ---- leaderboard ---- */
-    .lb { display: flex; flex-direction: column; gap: 0.35rem; }
-    .lb-row { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; gap: 0.7rem;
-              padding: 0.6rem 0.7rem; background: var(--surface-2); border: 1px solid transparent;
-              border-radius: var(--radius-sm); font-size: 0.86rem; }
-    .lb-row.is-you { border-color: rgba(91,196,111,0.32); background: rgba(91,196,111,0.08); }
-    .lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .you-tag { color: var(--brand); font-size: 0.7rem; font-weight: 700; margin-left: 0.35rem; }
-    .rank { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-            font-size: 0.7rem; font-weight: 700; background: rgba(255,255,255,0.07);
-            color: var(--text-2); font-variant-numeric: tabular-nums; }
-    .rank-1 { background: var(--accent); color: #180A02; }
-    .rank-2 { background: rgba(226,232,228,0.85); color: #0C100D; }
-    .rank-3 { background: rgba(140,86,38,0.9); color: #F3DCC6; }
-    .beats { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .basename { color: #A6E0B3; font-weight: 600; }
-    .lb-empty { text-align: center; padding: 1.4rem 0.5rem; color: var(--text-3); font-size: 0.84rem; }
-
-    /* ---- your rank ---- */
-    .your-rank { font-size: 0.83rem; color: var(--text); background: rgba(91,196,111,0.07);
-                 border: 1px solid rgba(91,196,111,0.22); border-radius: var(--radius-sm);
-                 padding: 0.6rem 0.75rem; margin-bottom: 0.7rem; }
-    .your-rank .yr-label { font-weight: 700; text-transform: uppercase; font-size: 0.6rem;
-                           letter-spacing: 0.09em; color: var(--text-3); margin-right: 0.45rem; }
-
-    /* ---- skeletons ---- */
-    .skel { display: inline-block; border-radius: 6px;
-      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.04) 75%);
-      background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
-    .skel-num { width: 2.2ch; height: 1.25rem; vertical-align: -0.15rem; }
-    .skel-row { display: block; width: 100%; height: 2.4rem; margin-bottom: 0.35rem; border-radius: var(--radius-sm); }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-    /* ---- milestones ---- */
-    .milestones { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .milestone { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.32rem 0.6rem;
-                 border-radius: 999px; font-size: 0.7rem; font-weight: 600; border: 1px solid var(--line);
-                 background: var(--surface-2); color: var(--text-3); }
-    .milestone.achieved { border-color: rgba(255,122,26,0.35); background: rgba(255,122,26,0.09); color: #FFB27A; }
-    .milestone .i { width: 12px; height: 12px; }
-
-    /* ---- steps ---- */
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-    .step { padding: 0.9rem 0.8rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
-    .step .i { width: 17px; height: 17px; color: var(--brand); }
-    .step .n { font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase;
-               color: var(--text-3); font-weight: 700; margin: 0.55rem 0 0.2rem; }
-    .step p { font-size: 0.79rem; color: var(--text-2); line-height: 1.45; }
-
-    /* ---- contract + footer ---- */
-    .contract { display: flex; align-items: center; justify-content: center; gap: 0.55rem; flex-wrap: wrap;
-                padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
-                background: var(--surface); font-size: 0.76rem; color: var(--text-3); }
-    .footer { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--line); text-align: center; }
-    .footer-links { display: flex; justify-content: center; gap: 1.1rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
-    .footer-links a { color: var(--text-2); font-size: 0.79rem; font-weight: 500; }
-    .footer-links a:hover { color: var(--text); }
-    .footer-meta { font-size: 0.68rem; color: var(--text-3); line-height: 1.7; }
-
-    /* ---- overlays ---- */
-    #particles { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
-    .beat-flash { position: fixed; top: 42%; left: 50%; transform: translate(-50%,-50%);
-      font-size: 3.6rem; font-weight: 800; letter-spacing: -0.03em; color: var(--accent);
-      opacity: 0; pointer-events: none; z-index: 200; font-variant-numeric: tabular-nums; }
-    .beat-flash.show { animation: flash 1s ease-out forwards; }
-    @keyframes flash { 0% { opacity: 0; transform: translate(-50%,-50%) scale(0.7); }
-                       22% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); }
-                       100% { opacity: 0; transform: translate(-50%,-64%) scale(1.25); } }
-    .toast { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
-      padding: 0.6rem 1rem; border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text);
-      background: #1B241E; border: 1px solid var(--line-strong); z-index: 300;
-      animation: toastIn .25s ease-out, toastOut .25s ease-in 1.75s forwards; }
-    @keyframes toastIn { from { opacity: 0; transform: translate(-50%,10px); } to { opacity: 1; transform: translate(-50%,0); } }
-    @keyframes toastOut { to { opacity: 0; transform: translate(-50%,10px); } }
-
-    /* ---- responsive ---- */
-    @media (max-width: 560px) {
-      .wrap { padding: 1.25rem 1rem 2.5rem; }
-      h1 { font-size: 1.7rem; }
-      .portrait { width: 72px; height: 72px; }
-      .impact-ring { width: 72px; height: 72px; margin: -36px 0 0 -36px; }
-      .steps { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .nav-link { display: none; }
-      .panel { padding: 1.05rem; }
-      .beat-flash { font-size: 2.8rem; }
-    }
-
-    /* ---- reduced motion ---- */
-    @media (prefers-reduced-motion: reduce) {
-      .dot, .portrait.beating img, .impact-ring.active, .stat .v.pop,
-      .beat-flash.show, .spinner, .skel, .toast { animation: none !important; }
-      .beat-flash.show { opacity: 0 !important; }
-      html { scroll-behavior: auto !important; }
-    }
-  </style>
+  <!-- Relative paths, so the GitHub Pages mirror works from its sub-folder -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/gasoek-one.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/familjen-grotesk.woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <!-- Icon sprite: replaces emoji-as-iconography -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-    <symbol id="ic-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h12a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 11h-4a2 2 0 0 0 0 4h4v-4z"/></symbol>
-    <symbol id="ic-burst" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M19.1 4.9l-2.3 2.3M7.2 16.8l-2.3 2.3"/></symbol>
-    <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 12 22l-9-9V4a1 1 0 0 1 1-1h9l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.6" cy="7.6" r="1.4"/></symbol>
-    <symbol id="ic-crown" viewBox="0 0 24 24"><path d="M3 8.5 7.2 11 12 4.5 16.8 11 21 8.5 19 19H5L3 8.5z"/></symbol>
-    <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5.5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/><path d="M12 14.5V17M9 21h6M10 17h4"/></symbol>
-    <symbol id="ic-vol-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
-    <symbol id="ic-vol-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
-    <symbol id="ic-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></symbol>
-    <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15.5V5a1 1 0 0 1 1-1h9"/></symbol>
-    <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
-    <symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 2.5s5.5 4.5 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 1.5 0 1.5-3 1.5-8z"/></symbol>
-    <symbol id="ic-x" viewBox="0 0 24 24"><path d="M17.6 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.1 21H2l7.3-8.3L2.3 3h6.4l4.4 5.9L17.6 3zm-1.1 16.1h1.7L7.6 4.8H5.8l10.7 14.3z"/></symbol>
-    <symbol id="ic-fc" viewBox="0 0 24 24"><path d="M4 3h16v3.4h-2.1V21h-3.8v-8.6a4.1 4.1 0 0 0-8.2 0V21H2.1V6.4H4V3z"/></symbol>
-  </defs></svg>
+  <a class="skip" href="#troop">Skip to the leaderboard</a>
 
-  <canvas id="particles"></canvas>
-
-  <nav class="navbar">
-    <div class="nav-inner">
-      <a href="#" class="nav-brand"><img src="icon.png" width="28" height="28" alt=""><b>Gorilla Counter</b></a>
-      <div class="nav-right">
-        <a class="nav-link" href="https://basescan.org/address/0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668" target="_blank" rel="noopener">Contract</a>
-        <a class="nav-link" href="https://github.com/gorillachimps/gorilla-counter" target="_blank" rel="noopener">GitHub</a>
-        <button class="icon-btn" id="soundToggle" onclick="toggleSound()" title="Toggle sound" aria-label="Toggle sound"><svg class="i"><use href="#ic-vol-on"></use></svg></button>
-        <div id="fcUserBadge" class="chip" style="display:none"></div>
-        <span class="chip"><span class="dot"></span>Base</span>
-      </div>
+  <header class="bar">
+    <p class="alpha-now" id="alpha-now"></p>
+    <div class="bar-tools">
+      <button class="round" id="sound" type="button" aria-pressed="true" aria-label="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4l4.6 4v-13l-4.6 4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="m16 9.6 4.8 4.8M20.8 9.6 16 14.4"/></svg>
+      </button>
+      <button class="pill" id="account" type="button">Connect wallet</button>
     </div>
-  </nav>
+  </header>
 
-  <div class="wrap">
-    <header class="hero">
-      <div class="portrait" id="gorilla">
-        <img src="gorilla-portrait.jpg" width="92" height="92" alt="Silverback gorilla" fetchpriority="high">
-        <div class="impact-ring" id="ring1"></div>
-        <div class="impact-ring" id="ring2"></div>
-        <div class="impact-ring" id="ring3"></div>
-      </div>
-      <div>
-        <h1>Gorilla Counter</h1>
-        <p class="subtitle">The onchain chest-beating competition on Base</p>
-      </div>
-    </header>
+  <div class="menu" id="account-menu" popover>
+    <button id="copy-address" type="button">Copy address</button>
+    <button id="disconnect" type="button">Disconnect</button>
+  </div>
 
-    <div class="grid">
-      <div class="stack">
-        <!-- STATS -->
-        <section class="panel">
-          <div class="stats">
-            <div class="stat"><div class="k">Total</div><div class="v" id="totalBeats"><span class="skel skel-num"></span></div></div>
-            <div class="stat"><div class="k">Yours</div><div class="v" id="yourBeats">&mdash;</div></div>
-            <div class="stat"><div class="k">Streak</div><div class="v" id="streakCount">&mdash;</div></div>
-            <div class="stat"><div class="k">Gorillas</div><div class="v" id="gorillaCount"><span class="skel skel-num"></span></div></div>
-          </div>
-          <div class="alpha" id="alphaBanner" style="display:none">
-            <svg class="i"><use href="#ic-crown"></use></svg>
-            <span><span class="lbl">Alpha</span><span id="alphaAddr"></span> &middot; <span id="alphaBeatsCount"></span> beats</span>
-          </div>
-        </section>
+  <main>
+    <section class="hero" id="hero" aria-labelledby="title">
+      <div class="sun" aria-hidden="true"></div>
 
-        <!-- ACTION -->
-        <section class="panel">
-          <div id="connectWrap">
-            <button class="btn btn-block" id="connectBtn" onclick="connectWallet()">
-              <svg class="i"><use href="#ic-wallet"></use></svg> Connect wallet
-            </button>
-            <div id="walletInfo" style="display:none">
-              <div class="wallet-row">
-                <span class="addr-mono" id="walletAddr"></span>
-                <span style="display:flex;gap:0.35rem">
-                  <button class="btn btn-sm btn-ghost" onclick="copyAddr()"><svg class="i"><use href="#ic-copy"></use></svg> Copy</button>
-                  <button class="btn btn-sm btn-ghost" onclick="disconnectWallet()">Disconnect</button>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top:0.9rem">
-            <button class="btn btn-primary btn-lg btn-block" id="beatBtn" onclick="beatChest()" disabled>
-              <svg class="i"><use href="#ic-burst"></use></svg> Beat chest
-            </button>
-            <div class="gas-note">Each beat is a Base transaction &mdash; gas under $0.01</div>
-          </div>
-
-          <div style="margin-top:1rem">
-            <input type="text" id="nameInput" placeholder="Your gorilla name" maxlength="32" autocomplete="off" aria-label="Gorilla name">
-            <div class="field-meta"><span id="currentName"></span><span id="byteCounter">0/32 bytes</span></div>
-            <button class="btn btn-block" id="nameBtn" onclick="setName()" disabled>
-              <svg class="i"><use href="#ic-tag"></use></svg> Set name
-            </button>
-          </div>
-
-          <div class="btn-row" style="margin-top:0.9rem">
-            <button class="btn btn-sm" onclick="shareX()"><svg class="i i-solid"><use href="#ic-x"></use></svg> Share</button>
-            <button class="btn btn-sm" onclick="shareFC()"><svg class="i i-solid"><use href="#ic-fc"></use></svg> Cast</button>
-          </div>
-
-          <div id="statusMsg" aria-live="polite" style="margin-top:0.85rem"></div>
-        </section>
-
-        <!-- MILESTONES -->
-        <section class="panel" id="milestonesCard" style="display:none">
-          <div class="sec-h"><svg class="i"><use href="#ic-trophy"></use></svg> Milestones</div>
-          <div class="milestones" id="milestones"></div>
-        </section>
-
+      <div class="jungle back" aria-hidden="true">
+        <svg class="leaf fan" style="--x:-3;--y:2;--h:44;--r:14;--mx:-2;--my:62;--mh:46"><use href="img/jungle.svg#fan"/></svg>
+        <svg class="leaf palm" style="--x:47;--y:-4;--h:88;--r:-20;--mx:6;--my:30;--mh:78"><use href="img/jungle.svg#palm"/></svg>
+        <svg class="leaf palm-2" style="--x:101;--y:22;--h:80;--r:-18;--mx:104;--my:40;--mh:72"><use href="img/jungle.svg#palm-2"/></svg>
+        <svg class="leaf fan" style="--x:97;--y:40;--h:56;--r:-28;--mx:100;--my:74;--mh:44"><use href="img/jungle.svg#fan"/></svg>
       </div>
 
-      <!-- LEADERBOARD -->
-      <div class="col-right">
-        <section class="panel">
-          <div class="sec-h"><svg class="i"><use href="#ic-trophy"></use></svg> Leaderboard</div>
-          <div id="yourRank" class="your-rank" style="display:none"></div>
-          <div id="leaderboard" class="lb">
-            <span class="skel skel-row"></span><span class="skel skel-row"></span><span class="skel skel-row"></span><span class="skel skel-row"></span>
-          </div>
-        </section>
+      <div class="jungle mid" aria-hidden="true">
+        <svg class="leaf banana-1" style="--x:51;--y:-8;--h:66;--r:-22;--mx:7;--my:48;--mh:66"><use href="img/jungle.svg#banana-1"/></svg>
+        <svg class="leaf banana-2" style="--x:97;--y:-6;--h:92;--r:-7;--mx:97;--my:16;--mh:78"><use href="img/jungle.svg#banana-2"/></svg>
+        <svg class="leaf banana-1" style="--x:104;--y:4;--h:74;--r:-34;--mx:104;--my:46;--mh:70"><use href="img/jungle.svg#banana-1"/></svg>
+        <svg class="leaf palm" style="--x:48.5;--y:-14;--h:58;--r:-30;--mx:-4;--my:10;--mh:64"><use href="img/jungle.svg#palm"/></svg>
       </div>
-    </div>
 
-    <!-- HOW IT WORKS — full width, below the fold on mobile so the
-         leaderboard is reachable without scrolling past an explainer -->
-    <section class="panel" style="margin-top:1rem">
-      <div class="sec-h">How it works</div>
-      <div class="steps">
-        <div class="step"><svg class="i"><use href="#ic-wallet"></use></svg><div class="n">Step 1</div><p>Connect your wallet to Base</p></div>
-        <div class="step"><svg class="i"><use href="#ic-burst"></use></svg><div class="n">Step 2</div><p>Beat your chest onchain</p></div>
-        <div class="step"><svg class="i"><use href="#ic-crown"></use></svg><div class="n">Step 3</div><p>Most beats becomes the Alpha</p></div>
+      <div class="masthead">
+        <h1 id="title"><span>Gorilla</span> <span>Counter</span></h1>
+        <p class="lede">Beat your chest on Base. The gorilla with the most beats is the Alpha.</p>
+      </div>
+
+      <figure class="gorilla" id="gorilla">
+        <picture>
+          <source type="image/avif" srcset="img/gorilla.avif">
+          <img src="img/gorilla.webp" width="1511" height="1440" alt="A silverback gorilla staring straight at you" fetchpriority="high">
+        </picture>
+        <canvas aria-hidden="true"></canvas>
+        <p class="chest" id="chest"><span class="paint" id="total" aria-live="polite">&nbsp;</span> <span class="vh">chest beats onchain</span></p>
+        <button class="thump" id="thump" type="button" aria-label="Thump the gorilla's chest. This is only practice: it's free and it doesn't count."></button>
+      </figure>
+
+      <div class="jungle front" aria-hidden="true">
+        <svg class="leaf lotus" style="--x:44.5;--y:-4;--h:37;--r:-7;--mx:9;--my:16;--mh:36"><use href="img/jungle.svg#lotus"/></svg>
+        <svg class="leaf swords" style="--x:3;--y:-6;--h:25;--r:-4;--mx:3;--my:6;--mh:46"><use href="img/jungle.svg#swords"/></svg>
+        <svg class="leaf monstera" style="--x:51;--y:-15;--h:42;--r:-26;--mx:20;--my:1;--mh:34"><use href="img/jungle.svg#monstera"/></svg>
+        <svg class="leaf monstera" style="--x:94;--y:-18;--h:48;--r:16;--mx:88;--my:0;--mh:34"><use href="img/jungle.svg#monstera"/></svg>
+        <svg class="leaf swords-2" style="--x:61.5;--y:-6;--h:24;--r:4;--mx:56;--my:-6;--mh:24"><use href="img/jungle.svg#swords-2"/></svg>
+        <svg class="leaf swords" style="--x:99;--y:-8;--h:52;--r:-9;--mx:101;--my:4;--mh:46"><use href="img/jungle.svg#swords"/></svg>
+        <svg class="leaf lotus" style="--x:93.5;--y:-6;--h:46;--r:5;--mx:93;--my:10;--mh:34"><use href="img/jungle.svg#lotus"/></svg>
+        <svg class="leaf monstera" style="--x:20;--y:-24;--h:36;--r:9;--mx:-3;--my:-6;--mh:40"><use href="img/jungle.svg#monstera"/></svg>
+        <svg class="leaf banana-1 edge" style="--r:9"><use href="img/jungle.svg#banana-1"/></svg>
+        <svg class="leaf monstera edge low" style="--r:-6"><use href="img/jungle.svg#monstera"/></svg>
+      </div>
+      <div class="ground" aria-hidden="true"></div>
+
+      <div class="act">
+        <button class="beat" id="beat" type="button">Beat your chest</button>
+        <p class="fine" id="note">Each beat is one Base transaction, usually well under a cent.</p>
+        <p class="status" id="status" role="status"></p>
       </div>
     </section>
 
-    <div class="contract" style="margin-top:1rem">
-      <span>Contract</span>
-      <span class="addr-mono">0x90fc&hellip;E668</span>
-      <button class="btn btn-sm btn-ghost" onclick="copyContract()"><svg class="i"><use href="#ic-copy"></use></svg> Copy</button>
-      <a href="https://basescan.org/address/0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668" target="_blank" rel="noopener">Basescan <svg class="i"><use href="#ic-external"></use></svg></a>
-    </div>
+    <div class="clearing">
+      <section class="troop" id="troop" aria-labelledby="troop-title">
+        <h2 id="troop-title">The troop</h2>
+        <p class="sum" id="sum">Counting beats&hellip;</p>
+        <ol class="rows" id="rows"></ol>
+      </section>
 
-    <footer class="footer">
-      <div class="footer-links">
-        <a href="https://basescan.org/address/0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668#code" target="_blank" rel="noopener">Contract verified</a>
-        <a href="https://github.com/gorillachimps/gorilla-counter" target="_blank" rel="noopener">Source</a>
-        <a href="https://github.com/gorillachimps/gorilla-counter/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
-        <a href="https://base.dev" target="_blank" rel="noopener">Base.dev</a>
-      </div>
-      <div class="footer-meta">Builder code bc_5jexnr1x &middot; ERC-8021 attribution &middot; Built on Base<br>No tracking, no cookies &mdash; just chest beats.</div>
-    </footer>
+      <section class="you" id="you" aria-labelledby="you-title">
+        <h2 id="you-title">Your gorilla</h2>
+        <p class="sum" id="you-sum">Connect a wallet to see your beats, name your gorilla and start a streak.</p>
+        <button class="pill big" id="you-connect" type="button">Connect wallet</button>
+
+        <div id="you-body" hidden>
+          <dl class="tally">
+            <div><dt>Beats</dt><dd id="mine">0</dd></div>
+            <div><dt>Rank</dt><dd id="rank">&ndash;</dd></div>
+            <div><dt>Day streak</dt><dd id="streak">0</dd></div>
+          </dl>
+
+          <h3>Next bloom</h3>
+          <p class="fine" id="bloom-note"></p>
+          <ul class="blooms" id="blooms"></ul>
+
+          <form id="name-form" novalidate>
+            <label for="name">Gorilla name</label>
+            <div class="field">
+              <input id="name" name="name" type="text" autocomplete="off" spellcheck="false" aria-describedby="name-help">
+              <button class="pill" id="name-save" type="submit">Save name</button>
+            </div>
+            <p class="fine" id="name-help">Saved onchain, up to 32 bytes. An emoji uses 4 or more.</p>
+          </form>
+        </div>
+
+        <h3>Call the others</h3>
+        <div class="share">
+          <button class="pill" id="share-fc" type="button">Cast on Farcaster</button>
+          <button class="pill" id="share-x" type="button">Post on X</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="undergrowth" aria-hidden="true">
+    <svg class="leaf swords" style="--x:4;--y:-6;--h:40;--r:-6"><use href="img/jungle.svg#swords"/></svg>
+    <svg class="leaf monstera" style="--x:17;--y:-22;--h:44;--r:14"><use href="img/jungle.svg#monstera"/></svg>
+    <svg class="leaf palm" style="--x:58;--y:-18;--h:62;--r:22"><use href="img/jungle.svg#palm"/></svg>
+    <svg class="leaf monstera" style="--x:70;--y:-20;--h:58;--r:-14"><use href="img/jungle.svg#monstera"/></svg>
+    <svg class="leaf fan" style="--x:86;--y:-14;--h:64;--r:8"><use href="img/jungle.svg#fan"/></svg>
+    <svg class="leaf lotus" style="--x:78;--y:-10;--h:44;--r:-5"><use href="img/jungle.svg#lotus"/></svg>
+    <svg class="leaf swords" style="--x:97;--y:-8;--h:50;--r:7"><use href="img/jungle.svg#swords"/></svg>
   </div>
 
-  <div class="beat-flash" id="beatFlash"></div>
+  <footer>
+    <p>
+      Contract <button class="copy" id="copy-contract" type="button" title="Copy the contract address">0x90fc&hellip;E668</button>
+      is <a href="https://basescan.org/address/0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668#code" target="_blank" rel="noopener">verified on Basescan</a>.
+      The <a href="https://github.com/gorillachimps/gorilla-counter" target="_blank" rel="noopener">source is on GitHub</a> under the <a href="https://github.com/gorillachimps/gorilla-counter/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a>.
+    </p>
+    <p>No tracking and no cookies. Builder code bc_5jexnr1x, attributed with ERC-8021.</p>
+  </footer>
 
-  <!-- Farcaster Mini App SDK -->
-  <script type="module">
-    import { sdk } from 'https://esm.sh/@farcaster/miniapp-sdk';
-    window.__farcasterSdk = sdk;
+  <dialog id="wallets" aria-labelledby="wallets-title" closedby="any">
+    <div class="sheet">
+      <h2 id="wallets-title">Connect a wallet</h2>
+      <ul id="wallet-list"></ul>
+      <p class="status" id="wallet-status" role="status"></p>
+      <form method="dialog"><button class="pill">Close</button></form>
+    </div>
+  </dialog>
 
-    // Expose context + provider globally after SDK resolves
-    window.__fcReady = (async () => {
-      try {
-        const context = await sdk.context;
-        window.__fcContext = context;
-
-        // Show Farcaster user badge if we have a user
-        if (context?.user?.fid) {
-          const u = context.user;
-          const badge = document.getElementById('fcUserBadge');
-          if (badge) {
-            badge.textContent = '';
-            const img = document.createElement('img');
-            img.src = (u.pfpUrl && /^https:\/\//.test(u.pfpUrl)) ? u.pfpUrl : '/icon.png';
-            img.alt = '';
-            img.style.cssText = 'width:18px;height:18px;border-radius:50%;object-fit:cover;';
-            badge.appendChild(img);
-            badge.appendChild(document.createTextNode(u.displayName || u.username || 'Gorilla'));
-            badge.style.display = 'flex';
-          }
-
-          // Only grab provider if we actually have a Farcaster user
-          try {
-            const provider = await sdk.wallet.getEthereumProvider();
-            window.__ethProvider = provider;
-          } catch {
-            window.__ethProvider = window.ethereum || null;
-          }
-        } else {
-          // Not inside Farcaster — use window.ethereum
-          window.__ethProvider = window.ethereum || null;
-        }
-      } catch(e) {
-        // SDK not available (plain browser) — use window.ethereum
-        window.__ethProvider = window.ethereum || null;
-      }
-
-      // Signal to Farcaster that the app is ready (hides splash screen)
-      try { await sdk.actions.ready(); } catch {}
-    })();
-  </script>
-
-  <script>
-    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  </script>
-
-  <script>
-    // ==== CONFIG ====
-    const CONTRACT_ADDRESS = '0x90fc6B668293Bc2d9Ce78eC6E1c2d0d2c00EE668';
-    const BASE_CHAIN_ID = '0x2105';
-    const BASE_RPCS = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base'];
-    let rpcIndex = 0;
-    const APP_URL = 'https://gorilla-counter.vercel.app/';
-    const DATA_SUFFIX = '0x0b62635f356a65786e7231780080218021802180218021802180218021';
-    const BASENAME_RESOLVER = '0xC6d566A56A1aFf6508b41f6c90ff131615583BCD';
-    const CHEST_BEATEN_TOPIC = '0x0237bcb73d68d5b8b14d3e2512dd0a2c422b2177cb90241804e9e5436f50db95';
-
-    // All gorillas known as of this block, so new visitors never scan full history.
-    // Public RPCs cap eth_getLogs at 10,000 blocks per request; we only scan forward from here.
-    // Keep in sync with KNOWN in api/_chain.js (share-card ranking uses that copy).
-    // Re-seed periodically: every ~10k blocks left behind is one more RPC round trip
-    // on a cold load. Verified 2026-07-27 — no ChestBeaten events since the prior seed.
-    const INDEX_SEED = {
-      block: 49189213, // 2026-07-27
-      addrs: [
-        '0x7584b2caf8070852f7887ee10d86f981dc128eec',
-        '0x549063dd3380440e2c92c9709a49b616237c0e28',
-        '0x8a03f8237fa235bf149613e5697a3273b0b8a3ac',
-        '0x9a25025f722305b4336ccd7e67995e691a12426e',
-        '0x6bd7a2443bcf663a7fcbe1b36f219797ad63e96a',
-      ],
-    };
-    const LOGS_WINDOW = 9999;
-    const MAX_WINDOWS_PER_SCAN = 120;
-
-    const SELECTORS = {
-      chestBeats: '0x29275322', gorillaBeats: '0xd8b7610a', alphaGorilla: '0x71c37d99',
-      alphaBeats: '0xf1672354', beatChest: '0x7859c895', setGorillaName: '0x0c216802', gorillaNames: '0xdff490f8',
-    };
-
-    const MILESTONES = [
-      { beats: 1, label: 'First beat' },
-      { beats: 10, label: '10 beats' },
-      { beats: 50, label: '50 beats' },
-      { beats: 100, label: '100 beats' },
-      { beats: 500, label: '500 beats' },
-      { beats: 1000, label: '1K beats' },
-    ];
-
-    let userAddress = null;
-    let totalBeatsNum = 0;
-    let soundEnabled = (() => { try { return localStorage.getItem('gorilla_sound') !== 'off'; } catch { return true; } })();
-    let knownGorillas = new Map(); // addr -> { beats, name, basename }
-    let basenameCache = new Map();
-
-    // ==== SOUND ====
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx;
-    function playBeatSound() {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new AudioCtx();
-        // Drum hit
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(120, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.6, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.3);
-        // Impact noise
-        const bufSize = audioCtx.sampleRate * 0.1;
-        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 3);
-        const noise = audioCtx.createBufferSource();
-        const nGain = audioCtx.createGain();
-        noise.buffer = buf;
-        nGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        noise.connect(nGain);
-        nGain.connect(audioCtx.destination);
-        noise.start();
-      } catch(e) {}
-    }
-    function setSoundIcon() {
-      const btn = document.getElementById('soundToggle');
-      btn.innerHTML = `<svg class="i"><use href="#${soundEnabled ? 'ic-vol-on' : 'ic-vol-off'}"></use></svg>`;
-      btn.setAttribute('aria-pressed', String(soundEnabled));
-    }
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      try { localStorage.setItem('gorilla_sound', soundEnabled ? 'on' : 'off'); } catch {}
-      setSoundIcon();
-    }
-    // Reflect the persisted sound preference on the toggle at load
-    setSoundIcon();
-
-    // ==== TOAST ====
-    function showToast(msg) {
-      const t = document.createElement('div');
-      t.className = 'toast';
-      t.textContent = msg;
-      document.body.appendChild(t);
-      setTimeout(() => t.remove(), 2200);
-    }
-
-    // ==== COPY ====
-    function copyAddr() {
-      if (userAddress) { navigator.clipboard.writeText(userAddress); showToast('Address copied!'); }
-    }
-    function copyContract() {
-      navigator.clipboard.writeText(CONTRACT_ADDRESS); showToast('Contract address copied!');
-    }
-
-    // ==== SHARE ====
-    function isInFarcaster() { return !!(window.__fcContext && window.__fcContext.user && window.__fcContext.user.fid); }
-    function myBeats() {
-      const t = document.getElementById('yourBeats').textContent.replace(/[,\s]/g, '');
-      return /^\d+$/.test(t) ? Number(t) : 0;
-    }
-    // Connected wallets share a personalised URL — /s/<addr> serves a rank card
-    // embed, so the cast shows "#2 · 9 beats" instead of a generic banner.
-    function shareUrl() { return userAddress ? `${APP_URL}s/${userAddress}` : APP_URL; }
-    function shareX() {
-      const beats = myBeats();
-      const total = document.getElementById('totalBeats').textContent;
-      const text = beats
-        ? `I've beaten my chest ${beats.toLocaleString()} times on Gorilla Counter. Community total: ${total}. Can you beat me? \u{1F98D}\n\n${shareUrl()}\n\nBuilt on @base`
-        : `Gorilla Counter — the onchain chest-beating competition on @base \u{1F98D}\n\n${shareUrl()}`;
-      const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
-      if (isInFarcaster() && window.__farcasterSdk?.actions?.openUrl) window.__farcasterSdk.actions.openUrl(url);
-      else window.open(url, '_blank');
-    }
-    async function shareFC() {
-      const beats = myBeats();
-      const text = beats
-        ? `I've beaten my chest ${beats.toLocaleString()} times on Gorilla Counter \u{1F98D} Can you beat me?`
-        : `Gorilla Counter — the onchain chest-beating competition \u{1F98D}`;
-      if (isInFarcaster() && window.__farcasterSdk?.actions?.composeCast) {
-        try { await window.__farcasterSdk.actions.composeCast({ text, embeds: [shareUrl()] }); return; } catch {}
-      }
-      window.open(`https://farcaster.xyz/~/compose?text=${encodeURIComponent(text)}&embeds[]=${encodeURIComponent(shareUrl())}`, '_blank');
-    }
-
-    // ==== PARTICLES ====
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    resizeCanvas(); window.addEventListener('resize', resizeCanvas);
-    class Particle {
-      constructor(x,y,type) { this.x=x;this.y=y;this.type=type;this.vx=(Math.random()-0.5)*12;this.vy=(Math.random()-0.5)*12-4;this.life=1;this.decay=0.015+Math.random()*0.015;this.size=4+Math.random()*8;this.gravity=0.15;this.rotation=Math.random()*Math.PI*2;this.rotSpeed=(Math.random()-0.5)*0.2; }
-      update() { this.x+=this.vx;this.vy+=this.gravity;this.y+=this.vy;this.vx*=0.98;this.life-=this.decay;this.rotation+=this.rotSpeed; }
-      draw() {
-        ctx.save(); ctx.translate(this.x,this.y); ctx.rotate(this.rotation); ctx.globalAlpha=this.life*0.85;
-        ctx.fillStyle = this.type==='accent' ? '#FF7A1A' : '#5BC46F';
-        if (this.type==='dot') { ctx.beginPath(); ctx.arc(0,0,this.size*0.4,0,Math.PI*2); ctx.fill(); }
-        else { const s=this.size*0.75; ctx.fillRect(-s/2,-s/2,s,s); }
-        ctx.restore();
-      }
-    }
-    // Geometric only — emoji confetti reads as a toy
-    function spawnBeatParticles(){
-      if(prefersReducedMotion())return;
-      const el=document.getElementById('gorilla'), r=el.getBoundingClientRect();
-      const cx=r.left+r.width/2, cy=r.top+r.height/2;
-      for(let i=0;i<18;i++)particles.push(new Particle(cx,cy,['dot','accent','brand'][Math.floor(Math.random()*3)]));
-    }
-    function animateParticles(){ctx.clearRect(0,0,canvas.width,canvas.height);particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.update();p.draw();});requestAnimationFrame(animateParticles);}
-    animateParticles();
-
-    // ==== BEAT ANIMATION ====
-    function triggerBeatAnimation() {
-      const g=document.getElementById('gorilla');g.classList.remove('beating');void g.offsetWidth;g.classList.add('beating');
-      [1,2,3].forEach((n,i)=>{const r=document.getElementById('ring'+n);setTimeout(()=>{r.classList.remove('active');void r.offsetWidth;r.classList.add('active');},i*150);});
-      spawnBeatParticles();
-      playBeatSound();
-      document.querySelectorAll('.stat .v').forEach(el=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');});
-    }
-
-    // ==== HELPERS ====
-    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function showStatus(msg, type) { document.getElementById('statusMsg').innerHTML = `<div class="status ${type}">${msg}</div>`; }
-    function encodeAddress(addr) { return addr.slice(2).toLowerCase().padStart(64,'0'); }
-    function encodeString(str) {
-      const bytes = new TextEncoder().encode(str);
-      const hex = Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
-      return '0000000000000000000000000000000000000000000000000000000000000020'
-        + bytes.length.toString(16).padStart(64,'0')
-        + hex.padEnd(Math.ceil(hex.length/64)*64,'0');
-    }
-    function decodeUint256(hex) { return (!hex||hex==='0x')?0:Number(BigInt(hex)); }
-    function decodeAddress(hex) { return '0x'+hex.slice(-40); }
-    function decodeString(hex) {
-      if (!hex || hex === '0x' || hex.length < 130) return '';
-      try {
-        const len = parseInt(hex.slice(66,130),16);
-        if (len === 0 || len > 256) return '';
-        return new TextDecoder().decode(hexToBytes(hex.slice(130, 130 + len*2)));
-      } catch { return ''; }
-    }
-    function appendSuffix(d) { return d + DATA_SUFFIX.slice(2); }
-
-    async function rpcCall(method, params) {
-      let lastErr;
-      for (let attempt = 0; attempt < BASE_RPCS.length; attempt++) {
-        const i = (rpcIndex + attempt) % BASE_RPCS.length;
-        try {
-          const r = await fetch(BASE_RPCS[i], { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({jsonrpc:'2.0',id:1,method,params}) });
-          const j = await r.json();
-          if (j.error) throw new Error(j.error.message || 'RPC error');
-          rpcIndex = i;
-          return j.result;
-        } catch (e) { lastErr = e; }
-      }
-      throw lastErr;
-    }
-    async function ethCall(data) { const r = await rpcCall('eth_call', [{to:CONTRACT_ADDRESS,data},'latest']); return r||'0x0'; }
-
-    async function waitForTx(txHash, timeoutMs = 90000) {
-      const start = Date.now();
-      while (Date.now() - start < timeoutMs) {
-        try {
-          const rec = await rpcCall('eth_getTransactionReceipt', [txHash]);
-          if (rec) return rec.status === '0x1';
-        } catch {}
-        await new Promise(r => setTimeout(r, 2500));
-      }
-      return null; // still pending after timeout
-    }
-
-    // ==== BASENAMES RESOLUTION ====
-    // Compute keccak256 in JS (minimal implementation for namehash)
-    async function keccak256(data) {
-      // Use SubtleCrypto if available, otherwise fallback
-      if (typeof data === 'string') data = new TextEncoder().encode(data);
-      // We need keccak256 not SHA3-256. Use a compact JS implementation.
-      return keccak256Js(data);
-    }
-
-    // Compact keccak256 (from https://github.com/nicolo-ribaudo/pure-js-sha3 — inline tiny impl)
-    function keccak256Js(inputBytes) {
-      const RC=[1n,0x8082n,0x800000000000808an,0x8000000080008000n,0x808bn,0x80000001n,0x8000000080008081n,0x8000000000008009n,0x8an,0x88n,0x80008009n,0x8000000an,0x8000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x80000001n,0x8000000080008008n];
-      const ROTC=[1,3,6,10,15,21,28,36,45,55,2,14,27,41,56,8,25,43,62,18,39,61,20,44];
-      const PI=[10,7,11,17,18,3,5,16,8,21,24,4,15,23,19,13,12,2,20,14,22,9,6,1];
-      const rate=136,cap=64;
-      let state=new Array(25).fill(0n);
-      const input=new Uint8Array(inputBytes);
-      const padded=new Uint8Array(Math.ceil((input.length+1)/rate)*rate);
-      padded.set(input);
-      padded[input.length]=0x01;
-      padded[padded.length-1]|=0x80;
-      for(let offset=0;offset<padded.length;offset+=rate){
-        for(let i=0;i<rate/8;i++){
-          let v=0n;for(let b=0;b<8;b++) v|=BigInt(padded[offset+i*8+b])<<BigInt(b*8);
-          state[i]^=v;
-        }
-        // keccak-f[1600]
-        for(let round=0;round<24;round++){
-          let C=new Array(5),D=new Array(5);
-          for(let x=0;x<5;x++) C[x]=state[x]^state[x+5]^state[x+10]^state[x+15]^state[x+20];
-          for(let x=0;x<5;x++){D[x]=C[(x+4)%5]^rot64(C[(x+1)%5],1);for(let y=0;y<25;y+=5) state[x+y]^=D[x];}
-          let current=state[1];
-          for(let i=0;i<24;i++){const j=PI[i];const tmp=state[j];state[j]=rot64(current,ROTC[i]);current=tmp;}
-          for(let y=0;y<25;y+=5){const t=[state[y],state[y+1],state[y+2],state[y+3],state[y+4]];for(let x=0;x<5;x++) state[y+x]=t[x]^((~t[(x+1)%5])&t[(x+2)%5]);}
-          state[0]^=RC[round];
-        }
-      }
-      const out=new Uint8Array(32);
-      for(let i=0;i<4;i++){const v=state[i];for(let b=0;b<8;b++) out[i*8+b]=Number((v>>BigInt(b*8))&0xffn);}
-      return out;
-      function rot64(x,n){n=BigInt(n);return((x<<n)|(x>>(64n-n)))&0xffffffffffffffffn;}
-    }
-
-    function bytesToHex(b){return '0x'+Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('');}
-    function hexToBytes(h){h=h.replace('0x','');const b=new Uint8Array(h.length/2);for(let i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16);return b;}
-
-    async function namehash(name) {
-      if (!name) return new Uint8Array(32);
-      const labels = name.split('.');
-      let node = new Uint8Array(32);
-      for (let i = labels.length - 1; i >= 0; i--) {
-        const labelHash = keccak256Js(new TextEncoder().encode(labels[i]));
-        const combined = new Uint8Array(64);
-        combined.set(node, 0);
-        combined.set(labelHash, 32);
-        node = keccak256Js(combined);
-      }
-      return node;
-    }
-
-    async function resolveBasename(addr) {
-      if (basenameCache.has(addr.toLowerCase())) return basenameCache.get(addr.toLowerCase());
-      try {
-        const hex = addr.toLowerCase().slice(2);
-        const node = await namehash(hex + '.addr.reverse');
-        const data = '0x691f3431' + bytesToHex(node).slice(2); // name(bytes32)
-        const result = await rpcCall('eth_call', [{to:BASENAME_RESOLVER,data},'latest']);
-        const name = decodeString(result);
-        basenameCache.set(addr.toLowerCase(), name || '');
-        return name || '';
-      } catch { basenameCache.set(addr.toLowerCase(), ''); return ''; }
-    }
-
-    // ==== STREAK ====
-    // Days are in the user's local timezone; a streak is only alive if the
-    // last beat was today or yesterday.
-    function localDay(offsetDays = 0) {
-      const d = new Date(Date.now() - offsetDays * 86400000);
-      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    }
-    function loadStreak() {
-      try { return JSON.parse(localStorage.getItem('gorilla_streak_' + userAddress.toLowerCase()) || '{"days":[],"streak":0}'); }
-      catch { return { days: [], streak: 0 }; }
-    }
-    function getStreak() {
-      if (!userAddress) return 0;
-      const data = loadStreak();
-      const last = data.days[data.days.length - 1];
-      if (last !== localDay() && last !== localDay(1)) return 0;
-      return data.streak || 0;
-    }
-    function recordBeat() {
-      if (!userAddress) return;
-      const key = 'gorilla_streak_' + userAddress.toLowerCase();
-      const data = loadStreak();
-      const today = localDay();
-      if (!data.days.includes(today)) {
-        data.streak = data.days.includes(localDay(1)) ? (data.streak || 0) + 1 : 1;
-        data.days.push(today);
-        const cutoff = localDay(60);
-        data.days = data.days.filter(d => d >= cutoff);
-        try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
-      }
-      updateStreakUI();
-    }
-    function updateStreakUI() {
-      const streak = getStreak();
-      const el = document.getElementById('streakCount');
-      el.textContent = streak > 0 ? String(streak) : '—';
-    }
-
-    // ==== NAME UX ====
-    // Reflect the user's current on-chain gorilla name and switch the button
-    // to "Rename" once one is set. Name is on-chain (attacker-controlled) —
-    // render via textContent, never innerHTML.
-    function updateNameUI(name) {
-      const cur = document.getElementById('currentName');
-      const btn = document.getElementById('nameBtn');
-      const icon = '<svg class="i"><use href="#ic-tag"></use></svg> ';
-      if (name) {
-        cur.textContent = 'Current: ' + name;
-        if (!btn.classList.contains('is-busy')) btn.innerHTML = icon + 'Rename';
-      } else {
-        cur.textContent = '';
-        if (!btn.classList.contains('is-busy')) btn.innerHTML = icon + 'Set name';
-      }
-    }
-    function updateByteCounter() {
-      const input = document.getElementById('nameInput');
-      const c = document.getElementById('byteCounter');
-      const n = new TextEncoder().encode(input.value).length;
-      c.textContent = n + '/32 bytes';
-      c.style.color = n > 32 ? '#ff6b6b' : '';
-    }
-
-    // ==== MILESTONES ====
-    function updateMilestones(beats) {
-      const card = document.getElementById('milestonesCard');
-      const container = document.getElementById('milestones');
-      if (!beats && beats !== 0) { card.style.display = 'none'; return; }
-      card.style.display = 'block';
-      container.innerHTML = MILESTONES.map(m => {
-        const achieved = beats >= m.beats;
-        const mark = achieved ? '<svg class="i"><use href="#ic-check"></use></svg>' : '';
-        return `<span class="milestone ${achieved ? 'achieved' : ''}">${mark}${m.label}</span>`;
-      }).join('');
-    }
-
-    // ==== EVENT LOG INDEXING ====
-    // Seeded + incremental: we ship the known gorilla set as of INDEX_SEED.block,
-    // cache progress in localStorage, and only eth_getLogs-scan the blocks minted
-    // since (in <=10k windows — public RPCs reject larger ranges).
-    let indexing = false;
-    function loadIndexCache() {
-      try {
-        const c = JSON.parse(localStorage.getItem('gorilla_index_v2') || 'null');
-        if (c && typeof c.block === 'number' && Array.isArray(c.addrs) && c.block >= INDEX_SEED.block) {
-          c.addrs = Array.from(new Set(c.addrs.concat(INDEX_SEED.addrs)));
-          return c;
-        }
-      } catch {}
-      return { block: INDEX_SEED.block, addrs: INDEX_SEED.addrs.slice() };
-    }
-    function saveIndexCache(cache) {
-      try { localStorage.setItem('gorilla_index_v2', JSON.stringify(cache)); } catch {}
-    }
-    async function fetchGorilla(addr) {
-      // Self-contained: one flaky RPC read must not sink the whole leaderboard pass
-      try {
-        const beats = decodeUint256(await ethCall(SELECTORS.gorillaBeats + encodeAddress(addr)));
-        if (beats > 0) {
-          const name = decodeString(await ethCall(SELECTORS.gorillaNames + encodeAddress(addr)));
-          const basename = await resolveBasename(addr);
-          knownGorillas.set(addr.toLowerCase(), { beats, name, basename, addr });
-        }
-      } catch (e) { console.warn('fetchGorilla failed for', addr, e); }
-    }
-    async function indexGorillas() {
-      if (indexing) return;
-      indexing = true;
-      try {
-        const cache = loadIndexCache();
-        const known = new Set(cache.addrs.map(a => a.toLowerCase()));
-
-        // 1) Render what we already know before touching eth_getLogs
-        for (let i = 0; i < cache.addrs.length; i += 10) {
-          await Promise.all(cache.addrs.slice(i, i + 10).map(fetchGorilla));
-        }
-        document.getElementById('gorillaCount').textContent = known.size.toLocaleString();
-        renderLeaderboard();
-
-        // 2) Scan forward from the cached block for new gorillas
-        const latest = decodeUint256(await rpcCall('eth_blockNumber', []));
-        let from = cache.block + 1, windows = 0;
-        while (from <= latest && windows < MAX_WINDOWS_PER_SCAN) {
-          const to = Math.min(from + LOGS_WINDOW, latest);
-          const logs = await rpcCall('eth_getLogs', [{ address: CONTRACT_ADDRESS, topics: [CHEST_BEATEN_TOPIC], fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16) }]);
-          (logs || []).forEach(log => {
-            if (log.topics && log.topics[1]) known.add(('0x' + log.topics[1].slice(26)).toLowerCase());
-          });
-          cache.block = to;
-          from = to + 1;
-          windows++;
-        }
-        cache.addrs = Array.from(known);
-        saveIndexCache(cache);
-
-        // 3) Fetch stats for any newly discovered gorillas
-        const fresh = cache.addrs.filter(a => !knownGorillas.has(a));
-        for (let i = 0; i < fresh.length; i += 10) {
-          await Promise.all(fresh.slice(i, i + 10).map(fetchGorilla));
-        }
-        document.getElementById('gorillaCount').textContent = known.size.toLocaleString();
-        renderLeaderboard();
-      } catch (err) {
-        console.error('Index error:', err);
-        if (knownGorillas.size === 0) {
-          document.getElementById('leaderboard').innerHTML = '<div class="leaderboard-empty">Couldn\'t reach the Base RPC — retrying shortly...</div>';
-        } else { renderLeaderboard(); }
-      } finally { indexing = false; }
-    }
-
-    function renderLeaderboard() {
-      const container = document.getElementById('leaderboard');
-      const entries = Array.from(knownGorillas.values()).sort((a, b) => b.beats - a.beats || a.addr.localeCompare(b.addr));
-
-      if (entries.length === 0) {
-        container.innerHTML = '<div class="lb-empty">No chest beats yet. Be the first.</div>';
-        return;
-      }
-
-      let html = '';
-      entries.slice(0, 20).forEach((e, i) => {
-        const rankClass = i < 3 ? ` rank-${i + 1}` : '';
-        const display = e.basename ? `<span class="basename">${esc(e.basename)}</span>` :
-                         e.name ? esc(e.name) :
-                         `<span class="addr-mono">${e.addr.slice(0, 6)}…${e.addr.slice(-4)}</span>`;
-        const isYou = userAddress && e.addr.toLowerCase() === userAddress.toLowerCase();
-        html += `<div class="lb-row${isYou ? ' is-you' : ''}">` +
-                  `<span class="rank${rankClass}">${i + 1}</span>` +
-                  `<span class="lb-name">${display}${isYou ? '<span class="you-tag">YOU</span>' : ''}</span>` +
-                  `<span class="beats">${e.beats.toLocaleString()}</span>` +
-                `</div>`;
-      });
-      container.innerHTML = html;
-      updateYourRank();
-    }
-
-    // "Your rank" line — where the connected wallet sits and the gap to climb
-    function updateYourRank() {
-      const el = document.getElementById('yourRank');
-      if (!el) return;
-      if (!userAddress) { el.style.display = 'none'; return; }
-      const sorted = Array.from(knownGorillas.values()).sort((a, b) => b.beats - a.beats || a.addr.localeCompare(b.addr));
-      const idx = sorted.findIndex(e => e.addr && e.addr.toLowerCase() === userAddress.toLowerCase());
-      if (idx === -1) { el.style.display = 'none'; return; }
-      const you = sorted[idx], rank = idx + 1, total = sorted.length;
-      let tail;
-      if (idx === 0) {
-        tail = "you're the Alpha Gorilla";
-      } else {
-        const ahead = sorted[idx - 1];
-        const gap = ahead.beats - you.beats;
-        const aheadName = ahead.basename || ahead.name || (ahead.addr.slice(0, 6) + '…' + ahead.addr.slice(-4));
-        tail = gap === 0 ? `tied with ${esc(aheadName)}` : `${gap} beat${gap === 1 ? '' : 's'} behind ${esc(aheadName)}`;
-      }
-      el.innerHTML = `<span class="yr-label">Your rank</span> #${rank} of ${total} — ${tail}`;
-      el.style.display = 'block';
-    }
-
-    // ==== PROVIDER ABSTRACTION ====
-    // Returns the EIP-1193 provider — SDK's inside Farcaster, window.ethereum on web
-    async function getProvider() {
-      // Wait for SDK init if available
-      if (window.__fcReady) await window.__fcReady;
-      return window.__ethProvider || window.ethereum || null;
-    }
-
-    // ==== WALLET ====
-    async function ensureBaseChain(provider) {
-      let chainId = await provider.request({ method: 'eth_chainId' });
-      if (chainId === BASE_CHAIN_ID) return;
-      try {
-        await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: BASE_CHAIN_ID }] });
-      } catch(e) {
-        if (e.code === 4902) {
-          await provider.request({ method:'wallet_addEthereumChain', params:[{chainId:BASE_CHAIN_ID,chainName:'Base',nativeCurrency:{name:'ETH',symbol:'ETH',decimals:18},rpcUrls:[BASE_RPCS[0]],blockExplorerUrls:['https://basescan.org']}]});
-        }
-      }
-      chainId = await provider.request({ method: 'eth_chainId' });
-      if (chainId !== BASE_CHAIN_ID) throw new Error('Please switch your wallet to Base Mainnet');
-    }
-
-    let listenersAttached = false;
-    function attachWalletListeners(provider) {
-      if (listenersAttached || typeof provider.on !== 'function') return;
-      listenersAttached = true;
-      provider.on('accountsChanged', (accounts) => {
-        if (!accounts || accounts.length === 0) { disconnectWallet(); return; }
-        userAddress = accounts[0];
-        document.getElementById('walletAddr').textContent = userAddress;
-        showToast('Account changed');
-        updateStreakUI(); refreshStats(); renderLeaderboard();
-      });
-      provider.on('chainChanged', (chainId) => {
-        if (chainId !== BASE_CHAIN_ID) showStatus('Wallet left Base Mainnet — switch back to keep beating.', 'error');
-        else document.getElementById('statusMsg').innerHTML = '';
-      });
-    }
-
-    async function connectWallet() {
-      const provider = await getProvider();
-      if (!provider) { showStatus('No wallet detected. Open in a Farcaster app or install MetaMask.', 'error'); return; }
-      try {
-        const accounts = await provider.request({ method: 'eth_requestAccounts' });
-        userAddress = accounts[0];
-        document.getElementById('walletAddr').textContent = userAddress;
-        document.getElementById('connectBtn').style.display = 'none';
-        document.getElementById('walletInfo').style.display = 'block';
-        document.getElementById('beatBtn').disabled = false;
-        document.getElementById('nameBtn').disabled = false;
-        attachWalletListeners(provider);
-        try { await ensureBaseChain(provider); showStatus('Wallet connected to Base Mainnet', 'success'); }
-        catch(e) { showStatus(esc(e.message), 'error'); }
-        updateStreakUI();
-        refreshStats();
-        renderLeaderboard();
-      } catch(err) { showStatus('Connection failed: ' + esc(err.message), 'error'); }
-    }
-
-    function disconnectWallet() {
-      userAddress = null;
-      document.getElementById('walletAddr').textContent = '';
-      document.getElementById('walletInfo').style.display = 'none';
-      document.getElementById('connectBtn').style.display = '';
-      document.getElementById('connectBtn').disabled = false;
-      document.getElementById('beatBtn').disabled = true;
-      document.getElementById('nameBtn').disabled = true;
-      document.getElementById('yourBeats').textContent = '—';
-      document.getElementById('streakCount').textContent = '—';
-      document.getElementById('milestonesCard').style.display = 'none';
-      document.getElementById('statusMsg').innerHTML = '';
-      document.getElementById('nameInput').value = '';
-      updateNameUI(''); updateByteCounter();
-      showToast('Wallet disconnected');
-    }
-
-    // ==== STATS ====
-    async function refreshStats() {
-      if (!CONTRACT_ADDRESS) return;
-      try {
-        totalBeatsNum = decodeUint256(await ethCall(SELECTORS.chestBeats));
-        document.getElementById('totalBeats').textContent = totalBeatsNum.toLocaleString();
-        if (userAddress) {
-          const yours = await ethCall(SELECTORS.gorillaBeats + encodeAddress(userAddress));
-          const yourBeats = decodeUint256(yours);
-          document.getElementById('yourBeats').textContent = yourBeats.toLocaleString();
-          updateMilestones(yourBeats);
-          updateStreakUI();
-          try { updateNameUI(decodeString(await ethCall(SELECTORS.gorillaNames + encodeAddress(userAddress)))); } catch {}
-        }
-        const alpha = await ethCall(SELECTORS.alphaGorilla);
-        const alphaAddr = decodeAddress(alpha);
-        if (alphaAddr !== '0x0000000000000000000000000000000000000000') {
-          // Read alpha's beat count from gorillaBeats mapping (not the cached alphaBeats var)
-          const alphaB = await ethCall(SELECTORS.gorillaBeats + encodeAddress(alphaAddr));
-          const alphaBasename = await resolveBasename(alphaAddr);
-          document.getElementById('alphaBanner').style.display = 'block';
-          document.getElementById('alphaAddr').textContent = alphaBasename || (alphaAddr.slice(0,6) + '...' + alphaAddr.slice(-4));
-          document.getElementById('alphaBeatsCount').textContent = decodeUint256(alphaB).toLocaleString();
-        }
-      } catch(err) { console.error('Stats error:', err); }
-    }
-
-    // ==== TRANSACTIONS ====
-    function isUserRejection(err) { return !!err && (err.code === 4001 || /reject|denied|cancel/i.test(err.message || '')); }
-    // Lock a button (spinner + label) while a tx is in flight so an excited
-    // user can't fire a second wallet prompt during the 4-90s receipt poll.
-    function setBtnBusy(id, busy, label) {
-      const b = document.getElementById(id);
-      if (!b) return;
-      if (busy) {
-        if (b.dataset.orig === undefined) b.dataset.orig = b.innerHTML;
-        b.disabled = true;
-        b.classList.add('is-busy');
-        b.innerHTML = `<span class="spinner"></span>${label}`;
-      } else {
-        b.classList.remove('is-busy');
-        if (b.dataset.orig !== undefined) { b.innerHTML = b.dataset.orig; delete b.dataset.orig; }
-      }
-    }
-    // Restore both action buttons to reflect connection state after a tx settles
-    function restoreTxButtons() {
-      const connected = !!userAddress;
-      document.getElementById('beatBtn').disabled = !connected;
-      document.getElementById('nameBtn').disabled = !connected;
-    }
-    // Native haptic feedback inside Farcaster/Base App — capability-guarded
-    async function triggerHaptic() {
-      try {
-        const sdk = window.__farcasterSdk;
-        if (isInFarcaster() && sdk?.haptics?.impactOccurred) await sdk.haptics.impactOccurred('heavy');
-      } catch {}
-    }
-    async function promptAddMiniApp() {
-      try {
-        if (!isInFarcaster() || localStorage.getItem('gorilla_add_prompted')) return;
-        localStorage.setItem('gorilla_add_prompted', '1');
-        await window.__farcasterSdk.actions.addMiniApp();
-      } catch {}
-    }
-
-    async function beatChest() {
-      if (!userAddress) return;
-      const provider = await getProvider();
-      if (!provider) { showStatus('No wallet detected.', 'error'); return; }
-      setBtnBusy('beatBtn', true, 'Confirming…');
-      document.getElementById('nameBtn').disabled = true;
-      try {
-        await ensureBaseChain(provider);
-        showStatus('Confirm the chest beat in your wallet...', 'info');
-        const txHash = await provider.request({ method:'eth_sendTransaction', params:[{from:userAddress,to:CONTRACT_ADDRESS,data:appendSuffix(SELECTORS.beatChest)}] });
-        triggerBeatAnimation();
-        triggerHaptic();
-        const flash = document.getElementById('beatFlash');
-        flash.textContent = (totalBeatsNum + 1).toLocaleString();
-        flash.classList.remove('show'); void flash.offsetWidth; flash.classList.add('show');
-        showStatus(`Beat sent — confirming... <a href="https://basescan.org/tx/${txHash}" target="_blank">View TX \u{2197}</a>`, 'info');
-        const ok = await waitForTx(txHash);
-        if (ok === false) {
-          showStatus(`Transaction reverted. <a href="https://basescan.org/tx/${txHash}" target="_blank">View TX \u{2197}</a>`, 'error');
-          return;
-        }
-        recordBeat();
-        showStatus(`Chest beaten! <a href="https://basescan.org/tx/${txHash}" target="_blank">View TX \u{2197}</a>`, 'success');
-        refreshStats(); indexGorillas();
-        promptAddMiniApp();
-      } catch(err) {
-        if (isUserRejection(err)) showStatus('Beat cancelled.', 'info');
-        else showStatus('Transaction failed: ' + esc(err.message || err), 'error');
-      } finally {
-        setBtnBusy('beatBtn', false);
-        restoreTxButtons();
-      }
-    }
-
-    async function setName() {
-      if (!userAddress) return;
-      const provider = await getProvider();
-      if (!provider) { showStatus('No wallet detected.', 'error'); return; }
-      const name = document.getElementById('nameInput').value.trim();
-      // Contract limit is 32 BYTES (emoji are 4 bytes each), not 32 characters
-      if (!name || new TextEncoder().encode(name).length > 32) { showStatus('Name must be 1-32 bytes (emoji count as 4)', 'error'); return; }
-      setBtnBusy('nameBtn', true, 'Confirming…');
-      document.getElementById('beatBtn').disabled = true;
-      try {
-        await ensureBaseChain(provider);
-        showStatus('Setting gorilla name...', 'info');
-        const txHash = await provider.request({ method:'eth_sendTransaction', params:[{from:userAddress,to:CONTRACT_ADDRESS,data:appendSuffix(SELECTORS.setGorillaName + encodeString(name))}] });
-        showStatus(`Name sent — confirming... <a href="https://basescan.org/tx/${txHash}" target="_blank">View TX \u{2197}</a>`, 'info');
-        const ok = await waitForTx(txHash);
-        if (ok === false) {
-          showStatus(`Transaction reverted. <a href="https://basescan.org/tx/${txHash}" target="_blank">View TX \u{2197}</a>`, 'error');
-          return;
-        }
-        showStatus(`Name set! <a href="https://basescan.org/tx/${txHash}" target="_blank">View TX \u{2197}</a>`, 'success');
-        refreshStats(); indexGorillas();
-      } catch(err) {
-        if (isUserRejection(err)) showStatus('Cancelled.', 'info');
-        else showStatus('Transaction failed: ' + esc(err.message || err), 'error');
-      } finally {
-        setBtnBusy('nameBtn', false);
-        restoreTxButtons();
-      }
-    }
-
-    // ==== INIT ====
-    // If inside Farcaster with a valid provider, auto-connect
-    (async () => {
-      if (window.__fcReady) {
-        await window.__fcReady;
-        if (window.__ethProvider && window.__fcContext?.user?.fid) {
-          try { await connectWallet(); } catch(e) { console.warn('Auto-connect failed:', e); }
-        }
-      }
-    })();
-    document.getElementById('nameInput').addEventListener('input', updateByteCounter);
-    refreshStats();
-    indexGorillas();
-    // Public Base RPCs rate-limit per IP, and a beat is a user-initiated tx we
-    // already refresh from directly — background polling only needs to catch
-    // other players. Pause entirely while the tab is hidden.
-    const POLL_STATS_MS = 30000, POLL_INDEX_MS = 120000;
-    setInterval(() => { if (!document.hidden) refreshStats(); }, POLL_STATS_MS);
-    setInterval(() => { if (!document.hidden) indexGorillas(); }, POLL_INDEX_MS);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStats(); });
-  </script>
+  <noscript><p class="noscript">Gorilla Counter reads its count straight from the Base blockchain, so it needs JavaScript.</p></noscript>
 </body>
 </html>
